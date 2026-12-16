@@ -112,209 +112,14 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
     <!-- ======================================================= -->
-    <!-- VY 1: OPERATÖRSVY (PROVNINGSPROTOKOLL)                  -->
-    <!-- ======================================================= -->
-    <section id="view-operator" class="space-y-6">
-      <!-- KPI-rad -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Aktiv Station</p>
-          <p id="kpiStationName" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">—</p>
-          <p id="kpiStationMeta" class="text-xs text-slate-500 mt-0.5">—</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Provade Idag (Station)</p>
-          <p id="kpiTodayCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
-          <p id="kpiPassRate" class="text-xs font-semibold text-emerald-600 mt-0.5">Godkända: 0%</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Underkända / Fel (Station)</p>
-          <p id="kpiFailCount" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
-          <p class="text-xs text-slate-500 mt-0.5">Loggade i aktivt felträd</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Totalt i JSON-Databas</p>
-          <p id="kpiTotalProtocols" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
-          <p id="kpiCloudSyncStatus" class="text-[11px] font-semibold text-slate-500 mt-0.5">Lokal JSON aktiv</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- VÄNSTER KOLUMN: NYTT PROVNINGSPROTOKOLL -->
-        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h1 class="text-xl font-extrabold text-slate-900">Nytt Provningsprotokoll</h1>
-              <p class="text-xs text-slate-500 mt-0.5">Fyll i objektdata och koppla eventuella fel till vald station/lina.</p>
-            </div>
-            <span id="formStationBadge" class="text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full">
-              Monteringslina 1
-            </span>
-          </div>
-
-          <!-- Ursprungslina / Tillverkningslina -->
-          <div id="originLineBox" class="bg-blue-50/40 border border-blue-200/80 rounded-2xl p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 block">
-                  MONTERINGSLINA / URSPRUNG
-                </label>
-                <p id="originLineHint" class="text-xs text-slate-500">Alla fel som registreras här kopplas till vald lina.</p>
-              </div>
-              <span id="originLineActiveBadge" class="text-xs font-bold text-white bg-blue-600 px-3 py-1 rounded-lg">
-                Kopplad till: L1
-              </span>
-            </div>
-            <div id="originLineButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <!-- Fylls dynamiskt med Linor + Ej angiven -->
-            </div>
-          </div>
-
-          <!-- Grunddata för provning -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">ARTIKELNUMMER *</label>
-              <input type="text" id="serialInput" placeholder="t.ex. ART-2026-8841" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-mono font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">ORDERNUMMER</label>
-              <input type="text" id="articleInput" placeholder="t.ex. ORD-4092" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">OPERATÖRS-ID *</label>
-              <input type="text" id="operatorInput" placeholder="t.ex. OP-14" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-3 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- Stegvis Felträdsbox (som i skärmbilden) -->
-          <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-white space-y-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                  <h2 class="text-sm font-extrabold text-slate-900">
-                    Lägg till fel / avvikelse (<span id="treePickerStationCode" class="text-blue-600">L1</span>)
-                  </h2>
-                </div>
-                <p id="treePickerSubtitle" class="text-xs text-slate-500 mt-0.5 pl-4.5">Visar komponenter och felkoder kopplade till vald lina/station</p>
-              </div>
-              <button type="button" onclick="resetTreeSelectionStep()" class="text-xs font-bold text-slate-700 hover:bg-slate-100 bg-white border border-slate-300 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                Börja om val
-              </button>
-            </div>
-
-            <!-- Aktivt val / steg-indikator -->
-            <div id="treeBreadcrumbBar" class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-500 flex flex-wrap items-center justify-between gap-2">
-              <span id="treeStepStatusText">Steg 1: Välj komponent / område nedan...</span>
-              <div id="treeStepBackButtons" class="flex items-center gap-1.5"></div>
-            </div>
-
-            <!-- Klickbara kort för aktivt steg (Komponenter / Undergrupper / Felkoder) -->
-            <div id="treeStepCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              <!-- Fylls dynamiskt -->
-            </div>
-
-            <!-- Antal + Kommentar/Åtgärd + Lägg till fel -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-1 items-end">
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Antal</label>
-                <input type="number" id="defectQtyInput" min="1" value="1" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              </div>
-              <div class="sm:col-span-7">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Kommentar / Åtgärd (valfritt)</label>
-                <input type="text" id="defectCommentInput" placeholder="t.ex. Rengjord, bytt O-ring..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" onkeydown="if(event.key==='Enter') { event.preventDefault(); addCurrentDefectToList(); }" />
-              </div>
-              <div class="sm:col-span-3">
-                <button type="button" id="addDefectBtn" onclick="addCurrentDefectToList()" disabled class="touch-btn w-full bg-slate-200 text-slate-400 font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed">
-                  <span>+ Lägg till fel</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Registrerade fel på detta objekt -->
-          <div class="space-y-2">
-            <label id="registeredDefectsLabel" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-              REGISTRERADE FEL PÅ DETTA OBJEKT (0)
-            </label>
-            <div id="selectedDefectsContainer" class="min-h-[54px] p-3 bg-slate-50/70 rounded-xl border border-slate-200 flex flex-wrap items-center justify-center gap-2">
-              <span class="text-xs text-slate-400 font-medium">Inga fel tillagda på detta objekt ännu.</span>
-            </div>
-          </div>
-
-          <!-- Övrig anteckning på protokoll -->
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">ÖVRIG ANTECKNING PÅ PROTOKOLL</label>
-            <textarea id="generalNotesInput" rows="2" placeholder="Valfri slutkommentar för provningen..." class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
-          </div>
-
-          <!-- Spara & Rensa formulär -->
-          <div class="flex flex-col sm:flex-row gap-3 pt-1">
-            <button type="button" onclick="saveProtocol()" class="touch-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base py-3.5 px-5 rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              SPARA PROVNINGSPROTOKOLL
-            </button>
-            <button type="button" onclick="clearProtocolForm()" class="touch-btn bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-3.5 px-5 rounded-xl transition">
-              Rensa formulär
-            </button>
-          </div>
-        </div>
-
-        <!-- HÖGER KOLUMN: SENASTE PROTOKOLL & SÖK -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">Provningslogg</h2>
-              <p class="text-xs text-slate-500">Senaste sparade protokollen i databasen</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="exportProtocolsCSV()" title="Ladda ner CSV för Excel" class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl transition">
-                CSV
-              </button>
-              <button onclick="exportFullJSON()" title="Ladda ner komplett JSON-databas" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition">
-                JSON
-              </button>
-            </div>
-          </div>
-
-          <!-- Filter & Sök -->
-          <div class="space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input type="text" id="protocolSearchInput" oninput="renderProtocolsList()" placeholder="Sök artikelnr, ordernr, fel..." class="sm:col-span-5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              <select id="protocolOriginLineFilter" onchange="renderProtocolsList()" class="sm:col-span-4 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700">
-                <option value="ALL">Alla linor</option>
-              </select>
-              <select id="protocolFilterVerdict" onchange="renderProtocolsList()" class="sm:col-span-3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700">
-                <option value="ALL">Alla utfall</option>
-                <option value="GODKÄND">Godkänd</option>
-                <option value="UNDERKÄND">Underkänd</option>
-                <option value="ANMÄRKNING">Anmärkning</option>
-              </select>
-            </div>
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
-              <input type="checkbox" id="filterOnlyActiveStation" onchange="renderProtocolsList()" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
-              Visa endast vald station (<span id="filterStationLabel" class="font-bold text-slate-800">—</span>)
-            </label>
-          </div>
-
-          <!-- Lista över protokoll -->
-          <div id="protocolsList" class="space-y-3 max-h-[620px] overflow-y-auto pr-1">
-            <!-- Fylls dynamiskt -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================= -->
-    <!-- VY 2: FELTRÄDSHANTERARE (3 NIVÅER: GRUPP -> UNDERGRUPP -> FELKOD) -->
+    <!-- VY 2: FELTRÄDSHANTERARE (KOMPONENT -> DIREKTA FEL / UNDERGRUPPER -> FELKOD) -->
     <!-- ======================================================= -->
     <section id="view-tree" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
           <div>
             <h1 class="text-xl font-extrabold text-slate-900">Felträdshantering</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Bygg och anpassa komponenter och felkoder i tre nivåer: Komponent/Grupp &rarr; Undergrupp &rarr; Felkod.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Lägg till felkoder direkt på en komponent (nivå 1) eller dela upp i undergrupper vid behov.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="resetFaultTreeToDefault()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
@@ -343,15 +148,15 @@
             <div id="treeCategoriesList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- KOLUMN 2: UNDERGRUPPER -->
+          <!-- KOLUMN 2: VALFRI UNDERGRUPP ELLER DIREKT PÅ KOMPONENT -->
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">2. Undergrupper</h2>
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">2. Nivå / Undergrupp</h2>
               <span id="activeCatLabel" class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full truncate max-w-[160px]">Ingen vald</span>
             </div>
 
             <div class="flex gap-2">
-              <input type="text" id="newSubName" placeholder="Ny undergrupp..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm" onkeydown="if(event.key==='Enter') addFaultSubcategory()" />
+              <input type="text" id="newSubName" placeholder="Valfri ny undergrupp..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm" onkeydown="if(event.key==='Enter') addFaultSubcategory()" />
               <button onclick="addFaultSubcategory()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl text-sm">+</button>
             </div>
 
@@ -810,7 +615,7 @@
     let wizardPickedCode = null; // { categoryName, subcategoryName, code, title, severity }
 
     let activeTreeCatId = appState.faultTree[0]?.id || null;
-    let activeTreeSubId = appState.faultTree[0]?.subcategories?.[0]?.id || null;
+    let activeTreeSubId = 'DIRECT';
     let activeTab = 'operator';
     let pendingProtectedAction = null;
     let cloudDbInstance = null;
@@ -1670,7 +1475,9 @@
     }
 
     function countTotalCodesInCategory(cat) {
-      return (cat?.subcategories || []).reduce((sum, s) => sum + (s.codes || []).length, 0);
+      const directCount = (cat?.codes || []).length;
+      const subCount = (cat?.subcategories || []).reduce((sum, s) => sum + (s.codes || []).length, 0);
+      return directCount + subCount;
     }
 
     function resetTreeSelectionStep() {
@@ -1689,9 +1496,11 @@
       wizardSubId = null;
       wizardPickedCode = null;
       const cat = (appState.faultTree || []).find(c => c.id === catId);
-      // Om det bara finns en undergrupp, gå direkt vidare till den så man ser felkoderna smidigt
-      if (cat?.subcategories?.length === 1) {
-        wizardSubId = cat.subcategories[0].id;
+      const directCodes = cat?.codes || [];
+      const subs = cat?.subcategories || [];
+      // Om det inte finns direkta felkoder och bara en undergrupp, gå direkt till den undergruppen
+      if (!directCodes.length && subs.length === 1) {
+        wizardSubId = subs[0].id;
       }
       renderDefectPicker();
     }
@@ -1756,6 +1565,7 @@
         wizardCatId = null;
         wizardSubId = null;
       }
+      const directCodes = activeCat?.codes || [];
       const subs = activeCat?.subcategories || [];
       const activeSub = wizardSubId ? subs.find(s => s.id === wizardSubId) : null;
       if (wizardSubId && !activeSub) {
@@ -1804,8 +1614,8 @@
         if (activeCat) {
           navParts.push(`<button type="button" onclick="resetTreeSelectionStep()" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Alla komponenter</button>`);
         }
-        if (activeSub && subs.length > 1) {
-          navParts.push(`<button type="button" onclick="wizardSelectCategory('${escapeJs(activeCat.id)}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Byt undergrupp</button>`);
+        if (activeSub && (directCodes.length > 0 || subs.length > 1)) {
+          navParts.push(`<button type="button" onclick="wizardSelectCategory('${escapeJs(activeCat.id)}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Tillbaka till ${escapeHtml(activeCat.name)}</button>`);
         }
         backBtns.innerHTML = navParts.join('');
       }
@@ -1829,27 +1639,59 @@
         return;
       }
 
-      if (!activeSub && subs.length > 1) {
-        stepText.innerHTML = `<span class="text-slate-800 font-bold">${escapeHtml(activeCat.name)}</span> &rarr; Välj undergrupp:`;
+      // Om vi inte har valt en specifik undergrupp ännu: visa direkta felkoder + eventuella undergrupper
+      if (!activeSub && (directCodes.length > 0 || subs.length > 0)) {
+        if (wizardPickedCode) {
+          stepText.innerHTML = `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — fyll i antal/kommentar och klicka <strong>+ Lägg till fel</strong>.`;
+        } else {
+          stepText.innerHTML = `<span class="text-slate-800 font-bold">${escapeHtml(activeCat.name)}</span> &rarr; Välj felkod eller undergrupp nedan:`;
+        }
+
         cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
-        cardsGrid.innerHTML = subs.map(sub => {
-          const cCount = (sub.codes || []).length;
+        const directCardsHtml = directCodes.map(codeItem => {
+          const isPicked = wizardPickedCode &&
+            wizardPickedCode.code === codeItem.id &&
+            wizardPickedCode.title === codeItem.title &&
+            wizardPickedCode.categoryName === activeCat.name &&
+            wizardPickedCode.subcategoryName === '';
           return `
-            <button type="button" onclick="wizardSelectSubcategory('${escapeJs(sub.id)}')"
-              class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-white text-left transition flex items-center justify-between gap-2">
-              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sub.name)}</span>
-              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md">${cCount} fel</span>
+            <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
+              class="touch-btn p-3 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
+                isPicked
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                  : 'bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800 border-slate-200'
+              }">
+              <div class="min-w-0">
+                <span class="font-mono text-[11px] font-extrabold block ${isPicked ? 'text-blue-100' : 'text-blue-700'}">${escapeHtml(codeItem.id)}</span>
+                <span class="text-xs font-bold leading-snug block mt-0.5">${escapeHtml(codeItem.title)}</span>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                isPicked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+              }">${escapeHtml(codeItem.severity || 'STOR')}</span>
             </button>
           `;
         }).join('');
+
+        const subCardsHtml = subs.map(sub => {
+          const cCount = (sub.codes || []).length;
+          return `
+            <button type="button" onclick="wizardSelectSubcategory('${escapeJs(sub.id)}')"
+              class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-slate-50/70 text-left transition flex items-center justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Undergrupp</span>
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sub.name)}</span>
+              </div>
+              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">+${cCount} &rarr;</span>
+            </button>
+          `;
+        }).join('');
+
+        cardsGrid.innerHTML = directCardsHtml + subCardsHtml;
         return;
       }
 
-      const targetSub = activeSub || subs[0];
-      const codes = targetSub?.codes || [];
-      const pathLabel = subs.length > 1
-        ? `${activeCat.name} / ${targetSub?.name || ''}`
-        : activeCat.name;
+      const codes = activeSub?.codes || [];
+      const pathLabel = activeSub ? `${activeCat.name} / ${activeSub.name}` : activeCat.name;
 
       if (wizardPickedCode) {
         stepText.innerHTML = `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — fyll i antal/kommentar och klicka <strong>+ Lägg till fel</strong>.`;
@@ -1867,7 +1709,7 @@
             wizardPickedCode.title === codeItem.title &&
             wizardPickedCode.categoryName === activeCat.name;
           return `
-            <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '${escapeJs(targetSub?.name || '')}', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
+            <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '${escapeJs(activeSub?.name || '')}', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
               class="touch-btn p-3 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
                 isPicked
                   ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
@@ -2132,15 +1974,24 @@
 
       const activeCat = tree.find(c => c.id === activeTreeCatId) || null;
       const subs = activeCat?.subcategories || [];
-      if (!subs.some(s => s.id === activeTreeSubId)) {
-        activeTreeSubId = subs[0]?.id || null;
+      if (activeTreeSubId !== 'DIRECT' && !subs.some(s => s.id === activeTreeSubId)) {
+        activeTreeSubId = 'DIRECT';
       }
 
-      const activeSub = subs.find(s => s.id === activeTreeSubId) || null;
-      const codes = activeSub?.codes || [];
+      const isDirectMode = activeTreeSubId === 'DIRECT';
+      const activeSub = isDirectMode ? null : (subs.find(s => s.id === activeTreeSubId) || null);
+      const codes = activeCat
+        ? (isDirectMode ? (activeCat.codes || []) : (activeSub?.codes || []))
+        : [];
 
       if (activeCatLabel) activeCatLabel.textContent = activeCat ? activeCat.name : 'Ingen vald';
-      if (activeSubLabel) activeSubLabel.textContent = activeSub ? activeSub.name : 'Ingen vald';
+      if (activeSubLabel) {
+        activeSubLabel.textContent = !activeCat
+          ? 'Ingen vald'
+          : isDirectMode
+            ? 'Direkt under komponent'
+            : activeSub.name;
+      }
 
       catList.innerHTML = tree.map(cat => {
         const selected = cat.id === activeTreeCatId;
@@ -2159,18 +2010,45 @@
         `;
       }).join('') || '<p class="text-xs text-slate-400 italic">Inga komponenter/huvudgrupper.</p>';
 
-      subList.innerHTML = subs.map(sub => {
-        const selected = sub.id === activeTreeSubId;
-        return `
-          <div onclick="selectTreeSubcategory('${escapeJs(sub.id)}')"
+      if (!activeCat) {
+        subList.innerHTML = '<p class="text-xs text-slate-400 italic">Välj en komponent först.</p>';
+      } else {
+        const directCount = (activeCat.codes || []).length;
+        const directCard = `
+          <div onclick="selectTreeSubcategory('DIRECT')"
             class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
-              selected ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
+              isDirectMode ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white hover:bg-emerald-50/60 text-slate-800 border-emerald-200'
             }">
-            <span class="text-sm font-bold truncate">${escapeHtml(sub.name)}</span>
-            <button type="button" onclick="event.stopPropagation(); deleteFaultSubcategory('${escapeJs(sub.id)}')" class="text-xs font-bold px-2 py-1 rounded-lg ${selected ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-rose-50 text-rose-600'}">&times;</button>
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider block ${isDirectMode ? 'text-emerald-200' : 'text-emerald-700'}">Nivå 1 · Utan undergrupp</span>
+              <span class="text-sm font-bold block">Direkt under ${escapeHtml(activeCat.name)}</span>
+            </div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${isDirectMode ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${directCount}</span>
           </div>
         `;
-      }).join('') || '<p class="text-xs text-slate-400 italic">Välj eller skapa en undergrupp.</p>';
+
+        const subCards = subs.map(sub => {
+          const selected = sub.id === activeTreeSubId;
+          const sCount = (sub.codes || []).length;
+          return `
+            <div onclick="selectTreeSubcategory('${escapeJs(sub.id)}')"
+              class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
+                selected ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
+              }">
+              <div class="min-w-0">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider block ${selected ? 'text-slate-400' : 'text-slate-400'}">Undergrupp</span>
+                <span class="text-sm font-bold truncate block">${escapeHtml(sub.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}">${sCount}</span>
+                <button type="button" onclick="event.stopPropagation(); deleteFaultSubcategory('${escapeJs(sub.id)}')" class="text-xs font-bold px-2 py-1 rounded-lg ${selected ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-rose-50 text-rose-600'}">&times;</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        subList.innerHTML = directCard + subCards;
+      }
 
       codeList.innerHTML = codes.map((item, idx) => `
         <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-2">
@@ -2183,13 +2061,12 @@
           </div>
           <button type="button" onclick="deleteFaultCode(${idx})" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg">&times;</button>
         </div>
-      `).join('') || '<p class="text-xs text-slate-400 italic">Välj en undergrupp och lägg till felkoder.</p>';
+      `).join('') || '<p class="text-xs text-slate-400 italic">Inga felkoder inlagda här ännu. Lägg till ovan!</p>';
     }
 
     function selectTreeCategory(catId) {
       activeTreeCatId = catId;
-      const cat = (appState.faultTree || []).find(c => c.id === catId);
-      activeTreeSubId = cat?.subcategories?.[0]?.id || null;
+      activeTreeSubId = 'DIRECT';
       renderFaultTreeManager();
     }
 
@@ -2214,11 +2091,12 @@
         code,
         name,
         description,
+        codes: [],
         subcategories: []
       };
       appState.faultTree.push(newCat);
       activeTreeCatId = newCat.id;
-      activeTreeSubId = null;
+      activeTreeSubId = 'DIRECT';
       if (codeInput) codeInput.value = '';
       if (nameInput) nameInput.value = '';
       if (descInput) descInput.value = '';
@@ -2271,6 +2149,9 @@
       const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
       if (!cat) return;
       cat.subcategories = (cat.subcategories || []).filter(s => s.id !== subId);
+      if (activeTreeSubId === subId) {
+        activeTreeSubId = 'DIRECT';
+      }
       if (wizardSubId === subId) {
         wizardSubId = null;
         wizardPickedCode = null;
@@ -2298,20 +2179,21 @@
         return;
       }
 
-      cat.subcategories = cat.subcategories || [];
-      let sub = cat.subcategories.find(s => s.id === activeTreeSubId);
-      if (!sub) {
-        sub = {
-          id: 'sub-' + Date.now(),
-          name: 'Allmänt',
-          codes: []
-        };
-        cat.subcategories.push(sub);
-        activeTreeSubId = sub.id;
+      if (activeTreeSubId === 'DIRECT' || !activeTreeSubId) {
+        cat.codes = cat.codes || [];
+        cat.codes.push({ id: code, title, severity });
+      } else {
+        cat.subcategories = cat.subcategories || [];
+        let sub = cat.subcategories.find(s => s.id === activeTreeSubId);
+        if (!sub) {
+          cat.codes = cat.codes || [];
+          cat.codes.push({ id: code, title, severity });
+        } else {
+          sub.codes = sub.codes || [];
+          sub.codes.push({ id: code, title, severity });
+        }
       }
 
-      sub.codes = sub.codes || [];
-      sub.codes.push({ id: code, title, severity });
       if (codeInput) codeInput.value = '';
       if (titleInput) titleInput.value = '';
       saveDatabase();
@@ -2322,9 +2204,15 @@
 
     function deleteFaultCode(idx) {
       const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
-      const sub = cat?.subcategories?.find(s => s.id === activeTreeSubId);
-      if (!sub || !Array.isArray(sub.codes)) return;
-      sub.codes.splice(idx, 1);
+      if (!cat) return;
+      if (activeTreeSubId === 'DIRECT' || !activeTreeSubId) {
+        if (!Array.isArray(cat.codes)) return;
+        cat.codes.splice(idx, 1);
+      } else {
+        const sub = cat.subcategories?.find(s => s.id === activeTreeSubId);
+        if (!sub || !Array.isArray(sub.codes)) return;
+        sub.codes.splice(idx, 1);
+      }
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
@@ -2336,7 +2224,7 @@
       wizardSubId = null;
       wizardPickedCode = null;
       activeTreeCatId = appState.faultTree[0]?.id || null;
-      activeTreeSubId = appState.faultTree[0]?.subcategories?.[0]?.id || null;
+      activeTreeSubId = 'DIRECT';
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
