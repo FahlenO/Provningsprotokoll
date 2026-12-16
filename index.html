@@ -22,7 +22,7 @@
     /* Anpassad scrollbar för listor */
     ::-webkit-scrollbar {
       width: 8px;
-      height: 8px; 
+      height: 8px;
     }
     ::-webkit-scrollbar-track {
       background: #f1f5f9;
@@ -2354,13 +2354,21 @@
         return `
           <div class="rounded-2xl border p-4 space-y-3 transition ${isCurrent ? 'border-blue-500 bg-blue-50/40 shadow-sm' : 'border-slate-200 bg-white'}">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-900 text-white">${escapeHtml(s.code)}</span>
-                <h3 class="text-sm font-extrabold text-slate-900 mt-1.5">${escapeHtml(s.name)}</h3>
+              <div class="flex-1 space-y-1.5">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" value="${escapeHtml(s.code)}" onchange="renameStationCode('${escapeJs(s.id)}', this.value)" title="Stationskod (visas på knappar)"
+                    class="w-20 font-mono text-xs font-extrabold px-2 py-1 rounded-md bg-slate-900 text-white uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <span class="text-[10px] font-semibold text-slate-400">Kod</span>
+                </div>
+                <input type="text" value="${escapeHtml(s.name)}" onchange="renameStationName('${escapeJs(s.id)}', this.value)" title="Stationsnamn"
+                  class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 rounded-lg px-2.5 py-1.5 focus:outline-none transition" />
               </div>
-              <button type="button" onclick="toggleStationStatus('${escapeJs(s.id)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isActiveStatus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${isActiveStatus ? 'Aktiv' : 'Pausad'}
-              </button>
+              <div class="flex flex-col items-end gap-1.5">
+                <button type="button" onclick="toggleStationStatus('${escapeJs(s.id)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isActiveStatus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${isActiveStatus ? 'Aktiv' : 'Pausad'}
+                </button>
+                ${appState.stations.length > 1 ? `<button type="button" onclick="deleteStation('${escapeJs(s.id)}')" title="Ta bort station" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition">Ta bort</button>` : ''}
+              </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-1">
               <button type="button" onclick="changeActiveStation('${escapeJs(s.id)}')" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">
@@ -2378,6 +2386,67 @@
       const benches = (appState.stations || []).filter(s => s.type === 'BENCH');
       linesGrid.innerHTML = lines.map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga linor.</p>';
       benchesGrid.innerHTML = benches.map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga provbänkar.</p>';
+    }
+
+    function renameStationName(stationId, newName) {
+      const trimmed = (newName || '').trim();
+      const st = appState.stations.find(s => s.id === stationId);
+      if (!st) return;
+      if (!trimmed) {
+        showToast('Stationsnamnet kan inte vara tomt.', 'error');
+        renderStationsManager();
+        return;
+      }
+      st.name = trimmed;
+      saveDatabase();
+      renderStationSelect();
+      renderOriginLineSelector();
+      renderStationsManager();
+      updateStats();
+      showToast(`Namn uppdaterat till "${trimmed}".`, 'success');
+    }
+
+    function renameStationCode(stationId, newCode) {
+      const trimmed = (newCode || '').trim().toUpperCase();
+      const st = appState.stations.find(s => s.id === stationId);
+      if (!st) return;
+      if (!trimmed) {
+        showToast('Stationskoden kan inte vara tom.', 'error');
+        renderStationsManager();
+        return;
+      }
+      if (appState.stations.some(s => s.id !== stationId && s.code.toUpperCase() === trimmed)) {
+        showToast(`Koden "${trimmed}" används redan av en annan station.`, 'error');
+        renderStationsManager();
+        return;
+      }
+      st.code = trimmed;
+      saveDatabase();
+      renderStationSelect();
+      renderOriginLineSelector();
+      renderStationsManager();
+      updateStats();
+      showToast(`Kod uppdaterad till "${trimmed}".`, 'success');
+    }
+
+    function deleteStation(stationId) {
+      if (appState.stations.length <= 1) {
+        showToast('Minst en station måste finnas kvar.', 'error');
+        return;
+      }
+      appState.stations = appState.stations.filter(s => s.id !== stationId);
+      if (appState.activeStationId === stationId) {
+        appState.activeStationId = appState.stations[0].id;
+      }
+      if (currentOriginLineId === stationId) {
+        syncFormOriginWithActiveStation(true);
+      }
+      saveDatabase();
+      renderStationSelect();
+      renderOriginLineSelector();
+      renderStationsManager();
+      updateStats();
+      showToast('Station borttagen.', 'info');
     }
 
     function addStation() {
