@@ -112,6 +112,192 @@
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
     <!-- ======================================================= -->
+    <!-- VY 1: OPERATÖRSVY (PROVNINGSPROTOKOLL & LOGG)           -->
+    <!-- ======================================================= -->
+    <section id="view-operator" class="space-y-6">
+      <!-- KPI-översikt -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktiv station</span>
+          <p id="kpiStationName" class="text-base sm:text-lg font-extrabold text-slate-900 mt-1 truncate">Monteringslina 1</p>
+          <p id="kpiStationMeta" class="text-xs text-slate-500 mt-0.5">L1 · Monteringslina</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Provade idag (station)</span>
+          <p id="kpiTodayCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <p id="kpiPassRate" class="text-xs font-semibold text-emerald-600 mt-0.5">Godkända: 0%</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Avvikelser / Fel</span>
+          <p id="kpiFailCount" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+          <p class="text-xs text-slate-500 mt-0.5">Protokoll med fel</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Totalt i databas</span>
+          <p id="kpiTotalProtocols" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+          <p id="kpiCloudSyncStatus" class="text-[11px] font-semibold text-slate-500 mt-0.5">Lokal JSON aktiv</p>
+        </div>
+      </div>
+
+      <!-- Huvudgrid: Formulär (vänster) + Logg (höger) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- VÄNSTER: NYTT PROVNINGSPROTOKOLL -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">Nytt Provningsprotokoll</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Fyll i objektdata och koppla eventuella fel till monteringslina</p>
+            </div>
+            <span id="formStationBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">
+              Monteringslina 1
+            </span>
+          </div>
+
+          <!-- Monteringslina / Ursprungslina -->
+          <div class="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+                  Monteringslina (automatiskt kopplad till enhetens lina)
+                </p>
+                <p id="originLineHint" class="text-xs text-blue-700 mt-0.5">
+                  Alla fel som registreras här kopplas till vald monteringslina.
+                </p>
+              </div>
+              <span id="originLineActiveBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-blue-600 text-white">
+                Kopplad till: L1
+              </span>
+            </div>
+            <div id="originLineButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          </div>
+
+          <!-- Artikelnummer, Ordernummer, Operatörs-ID -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="serialInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                Artikelnummer *
+              </label>
+              <input type="text" id="serialInput" placeholder="t.ex. ART-2026-8841" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="articleInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                Ordernummer
+              </label>
+              <input type="text" id="articleInput" placeholder="t.ex. ORD-4092" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="operatorInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                Operatörs-ID *
+              </label>
+              <input type="text" id="operatorInput" placeholder="t.ex. OP-12" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Stegvist felträd -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <h2 class="text-sm font-extrabold text-slate-900">
+                    Lägg till fel / avvikelse ( <span id="treePickerStationCode" class="text-blue-700 font-mono">L1</span> )
+                  </h2>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Välj komponent och felkod nedan</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div id="treeStepBackButtons" class="flex items-center gap-1.5 text-xs"></div>
+                <button type="button" onclick="resetTreeSelectionStep()" class="text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-xl transition">
+                  &#8634; Börja om val
+                </button>
+              </div>
+            </div>
+
+            <div id="treeStepStatusText" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-medium text-slate-600">
+              Steg 1: Välj överliggande komponent / område nedan...
+            </div>
+
+            <div id="treeStepCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+            <!-- Antal + Kommentar + Lägg till fel -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1 items-end">
+              <div class="sm:col-span-2">
+                <label for="defectQtyInput" class="block text-xs font-bold text-slate-700 mb-1">Antal</label>
+                <input type="number" id="defectQtyInput" min="1" value="1" class="w-full text-center bg-white border border-slate-300 rounded-xl py-2.5 px-2 text-sm font-extrabold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-6">
+                <label for="defectCommentInput" class="block text-xs font-bold text-slate-700 mb-1">Kommentar / Åtgärd (valfritt)</label>
+                <input type="text" id="defectCommentInput" placeholder="t.ex. Rengjord, bytt O-ring..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCurrentDefectToList(); }" />
+              </div>
+              <div class="sm:col-span-4">
+                <button type="button" id="addDefectBtn" onclick="addCurrentDefectToList()" disabled class="touch-btn w-full bg-slate-200 text-slate-400 font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed">
+                  + Lägg till fel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Registrerade fel på detta objekt -->
+          <div class="space-y-1.5">
+            <label id="registeredDefectsLabel" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+              REGISTRERADE FEL PÅ DETTA OBJEKT (0)
+            </label>
+            <div id="selectedDefectsContainer" class="min-h-[54px] p-3 bg-slate-50/70 rounded-xl border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+              <span class="text-xs text-slate-400 font-medium">Inga fel tillagda på detta objekt ännu.</span>
+            </div>
+          </div>
+
+          <!-- Övrig anteckning -->
+          <div class="space-y-1.5">
+            <label for="generalNotesInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+              ÖVRIG ANTECKNING PÅ PROTOKOLL
+            </label>
+            <textarea id="generalNotesInput" rows="2" placeholder="Valfri slutkommentar för provningen..." class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          </div>
+
+          <!-- Spara / Rensa -->
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" onclick="saveProtocol()" class="touch-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <span>SPARA PROVNINGSPROTOKOLL</span>
+            </button>
+            <button type="button" onclick="clearProtocolForm()" class="touch-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm py-3.5 px-5 rounded-xl transition">
+              Rensa formulär
+            </button>
+          </div>
+        </div>
+
+        <!-- HÖGER: SPARADE PROVNINGSPROTOKOLL -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Senaste Protokoll</h2>
+              <p class="text-xs text-slate-500">Realtidslogg över registrerade provningar</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="filterOnlyActiveStation" onchange="renderProtocolsList()" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span>Endast <span id="filterStationLabel">L1</span></span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="protocolSearchInput" oninput="renderProtocolsList()" placeholder="Sök artikel, order, felkod..." class="sm:col-span-5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <select id="protocolOriginLineFilter" onchange="renderProtocolsList()" class="sm:col-span-4 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+              <option value="ALL">Alla linor</option>
+            </select>
+            <select id="protocolFilterVerdict" onchange="renderProtocolsList()" class="sm:col-span-3 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700">
+              <option value="ALL">Alla utfall</option>
+              <option value="GODKÄND">Godkänd</option>
+              <option value="UNDERKÄND">Underkänd</option>
+              <option value="ANMÄRKNING">Anmärkning</option>
+            </select>
+          </div>
+
+          <div id="protocolsList" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
     <!-- VY 2: FELTRÄDSHANTERARE (KOMPONENT -> DIREKTA FEL / UNDERGRUPPER -> FELKOD) -->
     <!-- ======================================================= -->
     <section id="view-tree" class="hidden space-y-5">
