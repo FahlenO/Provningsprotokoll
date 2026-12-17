@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OEE – Firebase, Google Sheet Webhook &amp; Månadsstatistik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-base">
+          OEE
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">OEE-Rapportering – 4 Produktionsgrupper</h1>
+          <p class="text-xs text-slate-400">Firebase Live-Synk • Google Sheet Webhook • A / P / Q / OEE per månad</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSyncNow" onclick="syncFromFirebase(true)" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <span id="btnSyncNowLabel">Synka Firebase</span>
+        </button>
+
+        <button onclick="sendAllRowsToWebhook()" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow-sm">
+          <span>Skicka till Sheet</span>
+        </button>
+
+        <button onclick="downloadWorkbookXLSX()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
+          <span>Excel (.xlsx)</span>
+        </button>
+
+        <button onclick="openSettings()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition">
+          <span>Inställningar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Group Switcher Tabs -->
+    <div class="bg-slate-950/60 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 overflow-x-auto py-2">
+        <div class="flex items-center gap-2" id="groupTabs"></div>
+        <div id="integrationStatusBar" class="text-xs text-slate-400 whitespace-nowrap hidden sm:block">
+          Firebase: <span class="text-amber-400 font-semibold">Ansluter...</span> • Webhook: <span class="text-slate-400">Ej angiven</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 flex-1">
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Form Section -->
+      <section class="card p-5 sm:p-6 lg:col-span-2 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-bold text-base sm:text-lg text-slate-900">
+              Registrera OEE – <span id="activeGroupHeading" class="text-indigo-600">Grupp 1</span>
+            </h2>
+            <p class="text-xs text-slate-500">
+              Alla tidsfält i timmar • <span id="groupLoanRateNote">Dagskapacitet per person: 8.00 h</span>
+            </p>
+          </div>
+          <button type="button" onclick="clearFormInputs()" class="text-xs font-medium text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition self-start sm:self-auto">
+            Rensa fält
+          </button>
+        </div>
+
+        <form id="oeeForm" onsubmit="handleSaveEntry(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Datum *</label>
+              <input type="date" id="fDate" required onchange="recalcAll()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Planerad tid (timmar) *</label>
+              <input type="number" step="0.01" min="0" id="fPlannedHours" required oninput="recalcAll()" placeholder="T.ex. 8.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lovad kapacitet (timmar) *</label>
+              <input type="number" step="0.01" min="0" id="fPromisedCapacity" required oninput="recalcAll()" placeholder="T.ex. 24.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Släp (timmar)</label>
+              <input type="number" step="0.01" min="0" id="fLagHours" oninput="recalcAll()" placeholder="0.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Avrapporterad tid (timmar) *</label>
+              <input type="number" step="0.01" min="0" id="fReportedHours" required oninput="recalcAll()" placeholder="T.ex. 7.5" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stopptid (timmar)</label>
+              <input type="number" step="0.01" min="0" id="fDowntimeHours" oninput="recalcAll()" placeholder="0.0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Antal montörer</label>
+              <input type="number" min="0" id="fOperators" oninput="recalcAll()" placeholder="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                <span>Utlånad personal (antal)</span>
+                <span id="liveLoanedHoursBadge" class="text-[11px] font-mono text-indigo-700">0.00 h</span>
+              </label>
+              <input type="number" min="0" id="fLoanedStaff" oninput="recalcAll()" placeholder="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Avrapporterat antal (st) *</label>
+              <input type="number" min="0" id="fReportedQty" required oninput="recalcAll()" placeholder="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Rep luftprovning (st)</label>
+              <input type="number" min="0" id="fAirTestRepair" oninput="recalcAll()" placeholder="0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+            <div class="text-xs text-slate-500">
+              Availability (A): <strong id="activeAvailFormulaLabel" class="text-slate-800">-</strong>
+            </div>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-sm transition flex items-center gap-2">
+              <span>Spara • Firebase &amp; Google Sheet</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Live OEE Calculation Card -->
+      <aside class="card p-5 sm:p-6 space-y-5 flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="font-bold text-base text-slate-900">OEE &amp; Nyckeltal</h2>
+            <p class="text-xs text-slate-500">A, P, Q och OEE i procent samt beräknade timmar</p>
+          </div>
+
+          <div id="oeeBanner" class="rounded-2xl p-5 bg-slate-50 border border-slate-200 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">OEE</div>
+            <div id="liveOee" class="mono text-4xl font-extrabold text-slate-800">0.0%</div>
+            <div id="liveOeeSub" class="text-xs text-slate-500">A × P × Q</div>
+          </div>
+
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-700 font-medium">A – Availability</span>
+              <span id="liveAvail" class="mono font-bold text-indigo-700">0.0%</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-700 font-medium">P – Prestanda</span>
+              <span id="livePerf" class="mono font-bold text-blue-700">0.0%</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-200">
+              <span class="text-slate-700 font-medium">Q – Kvalitet</span>
+              <span id="liveQual" class="mono font-bold text-emerald-700">0.0%</span>
+            </div>
+
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 text-xs">
+              <span class="text-slate-500">Utlånad personal (h)</span>
+              <span id="liveLoanedHoursSummary" class="mono font-semibold text-slate-800">0.00 h</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 text-xs">
+              <span class="text-slate-500">Stopptid orderbrist (h)</span>
+              <span id="liveOrderShortage" class="mono font-semibold text-amber-700">0.00 h</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 text-xs">
+              <span class="text-slate-500">Verklig kapacitet (h)</span>
+              <span id="liveActualCapacity" class="mono font-semibold text-slate-800">0.00 h</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 text-xs">
+              <span class="text-slate-500">Produktivitet (separat)</span>
+              <span id="liveProductivity" class="mono font-semibold text-slate-700">0.00</span>
+            </div>
+            <div class="flex items-center justify-between py-1.5 text-xs">
+              <span class="text-slate-500">Godkända st (efter rep luft)</span>
+              <span id="liveGoodQty" class="mono font-semibold text-slate-800">0 st</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="openSettings()" class="w-full text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 py-2.5 px-3 rounded-xl transition">
+          Konfigurera Firebase, Webhook, Dagstid &amp; Formler
+        </button>
+      </aside>
+    </div>
+
+    <!-- Bar Charts Section: A, P, Q, OEE month by month per group -->
+    <section class="card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900">
+            Statistik – A, P, Q och OEE månad för månad
+          </h2>
+          <p class="text-xs text-slate-500">
+            Genomsnitt (%) per månad baserat på sparade rader för vald grupp
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div>
+            <label for="chartGroupSelect" class="sr-only">Välj grupp</label>
+            <select id="chartGroupSelect" onchange="renderOeeChart()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-slate-800">
+              <option value="0">Grupp 1</option>
+              <option value="1">Grupp 2</option>
+              <option value="2">Grupp 3</option>
+              <option value="3">Grupp 4</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="chartMonthSelect" class="sr-only">Välj månad</label>
+            <select id="chartMonthSelect" onchange="renderOeeChart()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold bg-white text-slate-800">
+              <option value="ALL">Alla månader (månad för månad)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-72 sm:h-80 w-full">
+        <canvas id="qpaOeeBarChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Saved Data Table for Active Group -->
+    <section class="card p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">
+            Sparad tabell – <span id="tableGroupHeading" class="text-indigo-600">Grupp 1</span>
+          </h2>
+          <p class="text-xs text-slate-500" id="sheetCountsSummary">Totalt sparade rader per grupp: Grupp 1 (0) • Grupp 2 (0) • Grupp 3 (0) • Grupp 4 (0)</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="syncFromFirebase(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+            Hämta från Firebase
+          </button>
+          <button type="button" onclick="sendAllRowsToWebhook()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+            Skicka alla rader till Google Sheet
+          </button>
+          <button type="button" onclick="clearActiveGroupRows()" class="bg-white hover:bg-rose-50 text-rose-600 border border-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+            Rensa denna grupp
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-3 font-semibold">Datum</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Plan. (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Lovad kap. (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Stopp (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Orderbrist (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Avrapp. (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Montörer</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Verklig kap. (h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Utlånad (st/h)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">A (%)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">P (%)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Q (%)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">OEE (%)</th>
+              <th class="py-2.5 px-3 font-semibold text-right">Rad</th>
+            </tr>
+          </thead>
+          <tbody id="groupTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Inställningar – Firebase, Webhook, Grupper &amp; Formler</h3>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 text-sm">
+        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Firebase Firestore &amp; Google Sheet Webhook</h4>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Webhook-URL (Web App URL)</label>
+            <input type="url" id="cfgWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config (JSON-objekt från Firebase Console)</label>
+            <textarea id="cfgFirebaseJson" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono"></textarea>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Produktionsgrupper – Namn &amp; Timmar per person/dag</h4>
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Grupp 1 namn</label>
+                <input type="text" id="cfgGroup0" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500">Timmar per person/dag (Grupp 1)</label>
+                <input type="number" step="0.25" min="0" id="cfgLoanHours0" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Grupp 2 namn</label>
+                <input type="text" id="cfgGroup1" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500">Timmar per person/dag (Grupp 2)</label>
+                <input type="number" step="0.25" min="0" id="cfgLoanHours1" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Grupp 3 namn</label>
+                <input type="text" id="cfgGroup2" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500">Timmar per person/dag (Grupp 3)</label>
+                <input type="number" step="0.25" min="0" id="cfgLoanHours2" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200/80">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Grupp 4 namn</label>
+                <input type="text" id="cfgGroup3" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500">Timmar per person/dag (Grupp 4)</label>
+                <input type="number" step="0.25" min="0" id="cfgLoanHours3" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 border-t border-slate-100 pt-4">
+          <label class="block font-bold text-slate-900 text-xs uppercase tracking-wider">Availability (A)</label>
+          <select id="cfgAvailFormula" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium bg-white">
+            <option value="promised_minus_loss_over_promised">(Lovad kapacitet − (Stopptid + Utlånad personal i timmar)) / Lovad kapacitet</option>
+            <option value="loss_ratio_over_promised">(Stopptid + Utlånad personal i timmar) / Lovad kapacitet</option>
+            <option value="planned_minus_stop">(Planerad tid − Stopptid) / Planerad tid</option>
+            <option value="reported_over_planned">Avrapporterad tid / Planerad tid</option>
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-900 text-xs uppercase tracking-wider">Prestanda (P)</label>
+          <select id="cfgPerfFormula" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium bg-white">
+            <option value="reported_over_promised">Avrapporterad tid / Lovad kapacitet</option>
+            <option value="reported_over_planned">Avrapporterad tid / Planerad tid</option>
+            <option value="fixed_100">Fast 100%</option>
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-900 text-xs uppercase tracking-wider">Kvalitet (Q)</label>
+          <select id="cfgQualFormula" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium bg-white">
+            <option value="good_over_reported">(Avrapporterat antal − Rep luftprovning) / Avrapporterat antal</option>
+            <option value="fixed_100">Fast 100%</option>
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block font-bold text-slate-900 text-xs uppercase tracking-wider">Total OEE</label>
+          <select id="cfgOeeFormula" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium bg-white">
+            <option value="a_x_p_x_q">A × P × Q</option>
+            <option value="a_x_q">A × Q</option>
+            <option value="avail_only">Endast A</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeSettings()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-4 py-2 rounded-lg">
+          Avbryt
+        </button>
+        <button onclick="saveSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-lg">
+          Spara inställningar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Sparat</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY_DATA = 'oee_4groups_data_v7';
+    const STORAGE_KEY_CFG = 'oee_4groups_config_v7';
+    const FIRESTORE_DOC_PATH = ['oee_workspace', 'main_state'];
+
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDgAwOowWCoqXfEqo2qoTQfaeWObxkV5Dw",
+      authDomain: "oee-montering.firebaseapp.com",
+      projectId: "oee-montering",
+      storageBucket: "oee-montering.firebasestorage.app",
+      messagingSenderId: "577458756335",
+      appId: "1:577458756335:web:2dc1d339d6607cfde5d91a",
+      measurementId: "G-V43NVBK2PS"
+    };
+
+    const DEFAULT_CONFIG = {
+      groups: ['Grupp 1', 'Grupp 2', 'Grupp 3', 'Grupp 4'],
+      hoursPerLoanedPerson: [8, 8, 8, 8],
+      availFormula: 'promised_minus_loss_over_promised',
+      perfFormula: 'reported_over_promised',
+      qualFormula: 'good_over_reported',
+      oeeFormula: 'a_x_p_x_q',
+      webhookUrl: '',
+      firebaseConfig: EMBEDDED_FIREBASE_CONFIG
+    };
+
+    function normalizeConfig(rawCfg) {
+      const merged = {
+        ...DEFAULT_CONFIG,
+        ...(rawCfg && typeof rawCfg === 'object' ? rawCfg : {})
+      };
+      merged.groups = Array.isArray(merged.groups) && merged.groups.length === 4
+        ? merged.groups.map((g, i) => (typeof g === 'string' && g.trim() ? g.trim() : DEFAULT_CONFIG.groups[i]))
+        : [...DEFAULT_CONFIG.groups];
+      merged.hoursPerLoanedPerson = Array.isArray(merged.hoursPerLoanedPerson) && merged.hoursPerLoanedPerson.length === 4
+        ? merged.hoursPerLoanedPerson.map(h => Math.max(0, parseFloat(h) || 0))
+        : [...DEFAULT_CONFIG.hoursPerLoanedPerson];
+      merged.webhookUrl = typeof merged.webhookUrl === 'string' ? merged.webhookUrl.trim() : '';
+      merged.firebaseConfig = (merged.firebaseConfig && typeof merged.firebaseConfig === 'object' && merged.firebaseConfig.projectId)
+        ? merged.firebaseConfig
+        : EMBEDDED_FIREBASE_CONFIG;
+      return merged;
+    }
+
+    function normalizeRecordsByGroup(rawRecs) {
+      const out = { 0: [], 1: [], 2: [], 3: [] };
+      if (!rawRecs || typeof rawRecs !== 'object') return out;
+      [0, 1, 2, 3].forEach(idx => {
+        const list = rawRecs[idx] ?? rawRecs[String(idx)];
+        out[idx] = Array.isArray(list) ? list : [];
+      });
+      return out;
+    }
+
+    let config = normalizeConfig(JSON.parse(localStorage.getItem(STORAGE_KEY_CFG) || 'null'));
+    let recordsByGroup = normalizeRecordsByGroup(JSON.parse(localStorage.getItem(STORAGE_KEY_DATA) || 'null'));
+    let activeGroupIndex = 0;
+    let firestoreDb = null;
+    let unsubscribeSnapshot = null;
+    let isWritingToFirestore = false;
+    let oeeChartInstance = null;
+
+    function initFirebaseAndListener() {
+      if (!config.firebaseConfig || !config.firebaseConfig.projectId || typeof firebase === 'undefined') {
+        firestoreDb = null;
+        updateIntegrationStatusUI(false);
+        return null;
+      }
+      try {
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(config.firebaseConfig);
+        firestoreDb = firebase.firestore(app);
+
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+
+        const docRef = firestoreDb.collection(FIRESTORE_DOC_PATH[0]).doc(FIRESTORE_DOC_PATH[1]);
+        unsubscribeSnapshot = docRef.onSnapshot(
+          (docSnap) => {
+            if (isWritingToFirestore) return;
+            if (docSnap.exists) {
+              const data = docSnap.data() || {};
+              if (data.recordsByGroup) {
+                recordsByGroup = normalizeRecordsByGroup(data.recordsByGroup);
+              }
+              if (Array.isArray(data.groups) && data.groups.length === 4) {
+                config.groups = data.groups;
+              }
+              if (Array.isArray(data.hoursPerLoanedPerson) && data.hoursPerLoanedPerson.length === 4) {
+                config.hoursPerLoanedPerson = data.hoursPerLoanedPerson.map(h => Math.max(0, parseFloat(h) || 0));
+              }
+              saveLocalCache();
+              refreshAllViews();
+            }
+            const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            updateIntegrationStatusUI(true, nowStr);
+          },
+          (err) => {
+            console.warn('Firestore onSnapshot error:', err);
+            updateIntegrationStatusUI(false);
+          }
+        );
+
+        return firestoreDb;
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+        firestoreDb = null;
+        updateIntegrationStatusUI(false);
+        return null;
+      }
+    }
+
+    function updateIntegrationStatusUI(fbOk, timeStr = '') {
+      const dot = document.getElementById('cloudStatusDot');
+      const bar = document.getElementById('integrationStatusBar');
+      const suffix = timeStr ? ` • live ${timeStr}` : '';
+      const fbLabel = fbOk
+        ? `<span class="text-emerald-400 font-semibold">Live (${escapeHtml(config.firebaseConfig.projectId)})${suffix}</span>`
+        : `<span class="text-amber-400 font-semibold">Lokal cache</span>`;
+      const whLabel = config.webhookUrl
+        ? `<span class="text-sky-400 font-semibold">Aktiv</span>`
+        : `<span class="text-slate-400">Ej angiven</span>`;
+      if (dot) {
+        dot.className = fbOk ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-300';
+      }
+      if (bar) {
+        bar.innerHTML = `Firebase: ${fbLabel} • Sheet Webhook: ${whLabel}`;
+      }
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(config));
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(recordsByGroup));
+    }
+
+    async function syncFromFirebase(showFeedback = true) {
+      const db = firestoreDb || initFirebaseAndListener();
+      if (!db) {
+        if (showFeedback) showToast('Ingen Firebase-konfiguration aktiv – visar lokal data', true);
+        return false;
+      }
+      try {
+        const docSnap = await db.collection(FIRESTORE_DOC_PATH[0]).doc(FIRESTORE_DOC_PATH[1]).get();
+        if (docSnap.exists) {
+          const data = docSnap.data() || {};
+          if (data.recordsByGroup) {
+            recordsByGroup = normalizeRecordsByGroup(data.recordsByGroup);
+          }
+          if (Array.isArray(data.groups) && data.groups.length === 4) {
+            config.groups = data.groups;
+          }
+          if (Array.isArray(data.hoursPerLoanedPerson) && data.hoursPerLoanedPerson.length === 4) {
+            config.hoursPerLoanedPerson = data.hoursPerLoanedPerson.map(h => Math.max(0, parseFloat(h) || 0));
+          }
+          saveLocalCache();
+          refreshAllViews();
+        }
+        const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateIntegrationStatusUI(true, nowStr);
+        if (showFeedback) showToast('Synkat med Firebase');
+        return true;
+      } catch (err) {
+        console.warn('Firebase read error:', err);
+        updateIntegrationStatusUI(false);
+        if (showFeedback) showToast('Kunde inte läsa från Firebase', true);
+        return false;
+      }
+    }
+
+    async function saveToFirebase() {
+      saveLocalCache();
+      const db = firestoreDb || initFirebaseAndListener();
+      if (!db) return false;
+      isWritingToFirestore = true;
+      try {
+        await db.collection(FIRESTORE_DOC_PATH[0]).doc(FIRESTORE_DOC_PATH[1]).set({
+          updatedAt: new Date().toISOString(),
+          groups: config.groups,
+          hoursPerLoanedPerson: config.hoursPerLoanedPerson,
+          recordsByGroup
+        }, { merge: true });
+        const nowStr = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateIntegrationStatusUI(true, nowStr);
+        return true;
+      } catch (err) {
+        console.warn('Firebase write error:', err);
+        updateIntegrationStatusUI(false);
+        return false;
+      } finally {
+        setTimeout(() => { isWritingToFirestore = false; }, 250);
+      }
+    }
+
+    async function sendRowToWebhook(rowObj) {
+      if (!config.webhookUrl) return false;
+      try {
+        await fetch(config.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'append_row',
+            sentAt: new Date().toISOString(),
+            record: rowObj
+          })
+        });
+        return true;
+      } catch (err) {
+        console.warn('Webhook error:', err);
+        return false;
+      }
+    }
+
+    async function sendAllRowsToWebhook() {
+      if (!config.webhookUrl) {
+        showToast('Ange Webhook-URL under Inställningar först', true);
+        return;
+      }
+      const allRows = [];
+      config.groups.forEach((groupName, idx) => {
+        (recordsByGroup[idx] || []).forEach(r => {
+          allRows.push({ ...r, groupName, groupIndex: idx + 1 });
+        });
+      });
+      try {
+        await fetch(config.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'replace_all',
+            sentAt: new Date().toISOString(),
+            records: allRows
+          })
+        });
+        showToast(`Skickade ${allRows.length} rader till Google Sheet`);
+      } catch (err) {
+        console.warn('Webhook bulk error:', err);
+        showToast('Kunde inte skicka till Google Sheet', true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+      refreshAllViews();
+      initFirebaseAndListener();
+    });
+
+    function refreshAllViews() {
+      renderGroupTabs();
+      populateChartGroupDropdown();
+      populateChartMonthDropdown();
+      updateGroupLabels();
+      renderGroupTable();
+      renderOeeChart();
+      recalcAll();
+    }
+
+    function getHoursPerPersonDay(groupIdx) {
+      return Math.max(0, parseFloat(config.hoursPerLoanedPerson[groupIdx]) || 0);
+    }
+
+    function getLoanedHoursForGroup(groupIdx, loanedStaffCount) {
+      const perDay = getHoursPerPersonDay(groupIdx);
+      return Number((Math.max(0, loanedStaffCount) * perDay).toFixed(2));
+    }
+
+    function renderGroupTabs() {
+      const container = document.getElementById('groupTabs');
+      container.innerHTML = '';
+      config.groups.forEach((name, idx) => {
+        const count = (recordsByGroup[idx] || []).length;
+        const isActive = idx === activeGroupIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectGroup(idx);
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition whitespace-nowrap'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white transition whitespace-nowrap';
+        btn.innerHTML = `${escapeHtml(name)} <span class="ml-1 opacity-80">(${count})</span>`;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectGroup(idx) {
+      activeGroupIndex = idx;
+      document.getElementById('chartGroupSelect').value = String(idx);
+      populateChartMonthDropdown();
+      renderGroupTabs();
+      updateGroupLabels();
+      renderGroupTable();
+      renderOeeChart();
+      recalcAll();
+    }
+
+    function updateGroupLabels() {
+      const groupName = config.groups[activeGroupIndex] || `Grupp ${activeGroupIndex + 1}`;
+      const perDay = getHoursPerPersonDay(activeGroupIndex);
+      document.getElementById('activeGroupHeading').textContent = groupName;
+      document.getElementById('tableGroupHeading').textContent = groupName;
+      document.getElementById('groupLoanRateNote').textContent = `Dagskapacitet per person: ${perDay.toFixed(2)} h (${groupName})`;
+
+      const availLabels = {
+        promised_minus_loss_over_promised: '(Lovad kapacitet − (Stopptid + Utlånad tid)) / Lovad kapacitet',
+        loss_ratio_over_promised: '(Stopptid + Utlånad tid) / Lovad kapacitet',
+        planned_minus_stop: '(Planerad tid − Stopptid) / Planerad tid',
+        reported_over_planned: 'Avrapporterad tid / Planerad tid'
+      };
+      document.getElementById('activeAvailFormulaLabel').textContent = availLabels[config.availFormula] || config.availFormula;
+
+      const countsText = config.groups
+        .map((g, i) => `${g} (${(recordsByGroup[i] || []).length})`)
+        .join(' • ');
+      document.getElementById('sheetCountsSummary').textContent = `Totalt sparade rader per grupp: ${countsText}`;
+    }
+
+    function getFormValues() {
+      const plannedHours = Math.max(0, parseFloat(document.getElementById('fPlannedHours').value) || 0);
+      const promisedCapacity = Math.max(0, parseFloat(document.getElementById('fPromisedCapacity').value) || 0);
+      const lagHours = Math.max(0, parseFloat(document.getElementById('fLagHours').value) || 0);
+      const reportedHours = Math.max(0, parseFloat(document.getElementById('fReportedHours').value) || 0);
+      const downtimeHours = Math.max(0, parseFloat(document.getElementById('fDowntimeHours').value) || 0);
+      const operators = Math.max(0, parseInt(document.getElementById('fOperators').value, 10) || 0);
+      const loanedStaff = Math.max(0, parseInt(document.getElementById('fLoanedStaff').value, 10) || 0);
+      const reportedQty = Math.max(0, parseInt(document.getElementById('fReportedQty').value, 10) || 0);
+      const airTestRepair = Math.max(0, parseInt(document.getElementById('fAirTestRepair').value, 10) || 0);
+      const date = document.getElementById('fDate').value || new Date().toISOString().split('T')[0];
+
+      const hoursPerPersonDay = getHoursPerPersonDay(activeGroupIndex);
+      const loanedHours = getLoanedHoursForGroup(activeGroupIndex, loanedStaff);
+      const orderShortageDowntime = Number((promisedCapacity - plannedHours - downtimeHours).toFixed(2));
+      const actualCapacity = Number((operators * hoursPerPersonDay).toFixed(2));
+      const productivity = actualCapacity > 0
+        ? Number(((reportedHours + downtimeHours) / actualCapacity).toFixed(2))
+        : 0;
+      const goodQty = Math.max(0, reportedQty - airTestRepair);
+
+      return {
+        date,
+        plannedHours,
+        promisedCapacity,
+        lagHours,
+        reportedHours,
+        downtimeHours,
+        orderShortageDowntime,
+        operators,
+        hoursPerPersonDay,
+        actualCapacity,
+        productivity,
+        loanedStaff,
+        hoursPerLoanedPerson: hoursPerPersonDay,
+        loanedHours,
+        reportedQty,
+        airTestRepair,
+        goodQty
+      };
+    }
+
+    function computeMetrics(v) {
+      const lossHours = v.downtimeHours + v.loanedHours;
+      let avail = 1;
+
+      if (config.availFormula === 'promised_minus_loss_over_promised') {
+        if (v.promisedCapacity > 0) {
+          avail = (v.promisedCapacity - lossHours) / v.promisedCapacity;
+        } else if (v.plannedHours > 0) {
+          avail = (v.plannedHours - v.downtimeHours) / v.plannedHours;
+        } else {
+          avail = 0;
+        }
+      } else if (config.availFormula === 'loss_ratio_over_promised') {
+        avail = v.promisedCapacity > 0 ? lossHours / v.promisedCapacity : 0;
+      } else if (config.availFormula === 'planned_minus_stop') {
+        avail = v.plannedHours > 0 ? (v.plannedHours - v.downtimeHours) / v.plannedHours : 0;
+      } else if (config.availFormula === 'reported_over_planned') {
+        avail = v.plannedHours > 0 ? v.reportedHours / v.plannedHours : 0;
+      }
+
+      let perf = 0;
+      if (config.perfFormula === 'reported_over_promised') {
+        if (v.promisedCapacity > 0) {
+          perf = v.reportedHours / v.promisedCapacity;
+        } else if (v.plannedHours > 0) {
+          perf = v.reportedHours / v.plannedHours;
+        }
+      } else if (config.perfFormula === 'reported_over_planned') {
+        perf = v.plannedHours > 0 ? v.reportedHours / v.plannedHours : 0;
+      } else if (config.perfFormula === 'fixed_100') {
+        perf = 1;
+      }
+
+      let qual = 1;
+      if (config.qualFormula === 'good_over_reported') {
+        qual = v.reportedQty > 0 ? v.goodQty / v.reportedQty : 1;
+      } else if (config.qualFormula === 'fixed_100') {
+        qual = 1;
+      }
+
+      let oee = 0;
+      if (config.oeeFormula === 'a_x_p_x_q') {
+        oee = avail * perf * qual;
+      } else if (config.oeeFormula === 'a_x_q') {
+        oee = avail * qual;
+      } else if (config.oeeFormula === 'avail_only') {
+        oee = avail;
+      }
+
+      return {
+        availability: Number((avail * 100).toFixed(1)),
+        performance: Number((perf * 100).toFixed(1)),
+        quality: Number((qual * 100).toFixed(1)),
+        oee: Number((oee * 100).toFixed(1))
+      };
+    }
+
+    function recalcAll() {
+      const v = getFormValues();
+      const m = computeMetrics(v);
+
+      document.getElementById('liveLoanedHoursBadge').textContent = `${v.loanedHours.toFixed(2)} h`;
+      document.getElementById('liveLoanedHoursSummary').textContent = `${v.loanedHours.toFixed(2)} h (${v.loanedStaff} pers)`;
+      document.getElementById('liveOrderShortage').textContent = `${v.orderShortageDowntime.toFixed(2)} h`;
+      document.getElementById('liveActualCapacity').textContent = `${v.actualCapacity.toFixed(2)} h (${v.operators} mont.)`;
+      document.getElementById('liveProductivity').textContent = `${v.productivity.toFixed(2)}`;
+      document.getElementById('liveAvail').textContent = `${m.availability.toFixed(1)}%`;
+      document.getElementById('livePerf').textContent = `${m.performance.toFixed(1)}%`;
+      document.getElementById('liveQual').textContent = `${m.quality.toFixed(1)}%`;
+      document.getElementById('liveGoodQty').textContent = `${v.goodQty} st`;
+
+      const oeeEl = document.getElementById('liveOee');
+      const bannerEl = document.getElementById('oeeBanner');
+      oeeEl.textContent = `${m.oee.toFixed(1)}%`;
+
+      bannerEl.className = 'rounded-2xl p-5 text-center space-y-1 border transition';
+      oeeEl.className = 'mono text-4xl font-extrabold';
+      if (m.oee >= 85) {
+        bannerEl.classList.add('bg-emerald-50', 'border-emerald-200');
+        oeeEl.classList.add('text-emerald-700');
+      } else if (m.oee >= 60) {
+        bannerEl.classList.add('bg-amber-50', 'border-amber-200');
+        oeeEl.classList.add('text-amber-700');
+      } else {
+        bannerEl.classList.add('bg-slate-50', 'border-slate-200');
+        oeeEl.classList.add('text-slate-800');
+      }
+    }
+
+    async function handleSaveEntry(event) {
+      event.preventDefault();
+      const v = getFormValues();
+      const m = computeMetrics(v);
+
+      const entry = {
+        id: `oee_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        ...v,
+        ...m
+      };
+
+      if (!Array.isArray(recordsByGroup[activeGroupIndex])) {
+        recordsByGroup[activeGroupIndex] = [];
+      }
+      recordsByGroup[activeGroupIndex].unshift(entry);
+
+      refreshAllViews();
+      const fbSaved = await saveToFirebase();
+      const whSent = await sendRowToWebhook({
+        ...entry,
+        groupIndex: activeGroupIndex + 1,
+        groupName: config.groups[activeGroupIndex] || `Grupp ${activeGroupIndex + 1}`
+      });
+
+      if (fbSaved && whSent) {
+        showToast('Sparat i Firebase och skickat till Google Sheet');
+      } else if (fbSaved) {
+        showToast('Sparat i Firebase (ingen webhook-URL angiven)');
+      } else if (whSent) {
+        showToast('Skickat till Google Sheet (sparat lokalt)');
+      } else {
+        showToast('Sparat lokalt i webbläsaren');
+      }
+    }
+
+    function clearFormInputs() {
+      ['fPlannedHours', 'fPromisedCapacity', 'fLagHours', 'fReportedHours', 'fDowntimeHours', 'fOperators', 'fLoanedStaff', 'fReportedQty', 'fAirTestRepair']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      recalcAll();
+    }
+
+    async function deleteEntry(groupIdx, id) {
+      recordsByGroup[groupIdx] = (recordsByGroup[groupIdx] || []).filter(r => r.id !== id);
+      refreshAllViews();
+      await saveToFirebase();
+      showToast('Rad borttagen');
+    }
+
+    async function clearActiveGroupRows() {
+      const groupName = config.groups[activeGroupIndex] || `Grupp ${activeGroupIndex + 1}`;
+      if (!confirm(`Vill du rensa alla sparade rader för ${groupName}?`)) return;
+      recordsByGroup[activeGroupIndex] = [];
+      refreshAllViews();
+      await saveToFirebase();
+      showToast(`Rensade ${groupName}`);
+    }
+
+    function renderGroupTable() {
+      const tbody = document.getElementById('groupTableBody');
+      const rows = recordsByGroup[activeGroupIndex] || [];
+      tbody.innerHTML = '';
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="14" class="py-8 text-center text-slate-400">
+              Inga sparade rader för denna grupp ännu.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      rows.forEach(r => {
+        const shortage = Number(r.orderShortageDowntime ?? ((r.promisedCapacity || 0) - (r.plannedHours || 0) - (r.downtimeHours || 0)));
+        const actualCap = Number(r.actualCapacity ?? ((r.operators || 0) * (r.hoursPerPersonDay ?? r.hoursPerLoanedPerson ?? 8)));
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 mono whitespace-nowrap">${escapeHtml(r.date || '')}</td>
+          <td class="py-2.5 px-3 mono text-right">${Number(r.plannedHours || 0).toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right">${Number(r.promisedCapacity || 0).toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right">${Number(r.downtimeHours || 0).toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right text-amber-700 font-semibold">${shortage.toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right">${Number(r.reportedHours || 0).toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right">${r.operators ?? 0}</td>
+          <td class="py-2.5 px-3 mono text-right">${actualCap.toFixed(2)}</td>
+          <td class="py-2.5 px-3 mono text-right">${r.loanedStaff ?? 0} (${Number(r.loanedHours || 0).toFixed(2)}h)</td>
+          <td class="py-2.5 px-3 mono text-right font-semibold text-indigo-700">${Number(r.availability || 0).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 mono text-right font-semibold text-blue-700">${Number(r.performance || 0).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 mono text-right font-semibold text-emerald-700">${Number(r.quality || 0).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 mono text-right font-bold text-slate-900">${Number(r.oee || 0).toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="deleteEntry(${activeGroupIndex}, '${r.id}')" class="text-rose-600 hover:text-rose-800 font-medium">Ta bort</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function populateChartGroupDropdown() {
+      const sel = document.getElementById('chartGroupSelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+      config.groups.forEach((g, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = g;
+        sel.appendChild(opt);
+      });
+      sel.value = String(activeGroupIndex);
+    }
+
+    function getMonthsForGroup(groupIdx) {
+      const rows = recordsByGroup[groupIdx] || [];
+      const set = new Set();
+      rows.forEach(r => {
+        if (typeof r.date === 'string' && r.date.length >= 7) {
+          set.add(r.date.slice(0, 7));
+        }
+      });
+      return Array.from(set).sort();
+    }
+
+    function populateChartMonthDropdown() {
+      const gIdx = parseInt(document.getElementById('chartGroupSelect')?.value ?? activeGroupIndex, 10) || 0;
+      const monthSel = document.getElementById('chartMonthSelect');
+      if (!monthSel) return;
+      const prevVal = monthSel.value;
+      const months = getMonthsForGroup(gIdx);
+      monthSel.innerHTML = '<option value="ALL">Alla månader (månad för månad)</option>';
+      months.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        monthSel.appendChild(opt);
+      });
+      if (prevVal === 'ALL' || months.includes(prevVal)) {
+        monthSel.value = prevVal;
+      } else {
+        monthSel.value = 'ALL';
+      }
+    }
+
+    function renderOeeChart() {
+      const canvas = document.getElementById('qpaOeeBarChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const gIdx = parseInt(document.getElementById('chartGroupSelect')?.value ?? activeGroupIndex, 10) || 0;
+      const selectedMonth = document.getElementById('chartMonthSelect')?.value || 'ALL';
+      const rows = recordsByGroup[gIdx] || [];
+
+      const byMonth = new Map();
+      rows.forEach(r => {
+        const ym = (typeof r.date === 'string' && r.date.length >= 7) ? r.date.slice(0, 7) : 'Okänd';
+        if (selectedMonth !== 'ALL' && ym !== selectedMonth) return;
+        if (!byMonth.has(ym)) {
+          byMonth.set(ym, { a: [], p: [], q: [], oee: [] });
+        }
+        const bucket = byMonth.get(ym);
+        bucket.a.push(Number(r.availability) || 0);
+        bucket.p.push(Number(r.performance) || 0);
+        bucket.q.push(Number(r.quality) || 0);
+        bucket.oee.push(Number(r.oee) || 0);
+      });
+
+      const labels = Array.from(byMonth.keys()).sort();
+      const avg = arr => arr.length ? Number((arr.reduce((s, x) => s + x, 0) / arr.length).toFixed(1)) : 0;
+
+      const aData = labels.map(m => avg(byMonth.get(m).a));
+      const pData = labels.map(m => avg(byMonth.get(m).p));
+      const qData = labels.map(m => avg(byMonth.get(m).q));
+      const oeeData = labels.map(m => avg(byMonth.get(m).oee));
+
+      if (oeeChartInstance) {
+        oeeChartInstance.destroy();
+      }
+
+      oeeChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels.length ? labels : ['Ingen data'],
+          datasets: [
+            {
+              label: 'A – Availability (%)',
+              data: labels.length ? aData : [0],
+              backgroundColor: 'rgba(79, 70, 229, 0.82)'
+            },
+            {
+              label: 'P – Prestanda (%)',
+              data: labels.length ? pData : [0],
+              backgroundColor: 'rgba(37, 99, 235, 0.82)'
+            },
+            {
+              label: 'Q – Kvalitet (%)',
+              data: labels.length ? qData : [0],
+              backgroundColor: 'rgba(16, 185, 129, 0.82)'
+            },
+            {
+              label: 'OEE (%)',
+              data: labels.length ? oeeData : [0],
+              backgroundColor: 'rgba(15, 23, 42, 0.9)'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: val => `${val}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function openSettings() {
+      document.getElementById('cfgWebhookUrl').value = config.webhookUrl || '';
+      document.getElementById('cfgFirebaseJson').value = config.firebaseConfig
+        ? JSON.stringify(config.firebaseConfig, null, 2)
+        : '';
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`cfgGroup${i}`).value = config.groups[i] || `Grupp ${i + 1}`;
+        document.getElementById(`cfgLoanHours${i}`).value = config.hoursPerLoanedPerson[i] ?? 8;
+      });
+      document.getElementById('cfgAvailFormula').value = config.availFormula;
+      document.getElementById('cfgPerfFormula').value = config.perfFormula;
+      document.getElementById('cfgQualFormula').value = config.qualFormula;
+      document.getElementById('cfgOeeFormula').value = config.oeeFormula;
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveSettings() {
+      const fbRaw = document.getElementById('cfgFirebaseJson').value.trim();
+      if (fbRaw) {
+        try {
+          config.firebaseConfig = JSON.parse(fbRaw);
+        } catch (err) {
+          showToast('Ogiltig JSON i Firebase Config', true);
+          return;
+        }
+      } else {
+        config.firebaseConfig = EMBEDDED_FIREBASE_CONFIG;
+      }
+
+      config.webhookUrl = document.getElementById('cfgWebhookUrl').value.trim();
+
+      [0, 1, 2, 3].forEach(i => {
+        const nameVal = document.getElementById(`cfgGroup${i}`).value.trim();
+        config.groups[i] = nameVal || `Grupp ${i + 1}`;
+        config.hoursPerLoanedPerson[i] = Math.max(0, parseFloat(document.getElementById(`cfgLoanHours${i}`).value) || 0);
+      });
+      config.availFormula = document.getElementById('cfgAvailFormula').value;
+      config.perfFormula = document.getElementById('cfgPerfFormula').value;
+      config.qualFormula = document.getElementById('cfgQualFormula').value;
+      config.oeeFormula = document.getElementById('cfgOeeFormula').value;
+
+      saveLocalCache();
+      initFirebaseAndListener();
+      closeSettings();
+      refreshAllViews();
+      await saveToFirebase();
+      showToast('Inställningar sparade');
+    }
+
+    function downloadWorkbookXLSX() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel-biblioteket kunde inte laddas', true);
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      config.groups.forEach((groupName, idx) => {
+        const rows = (recordsByGroup[idx] || []).map(r => {
+          const shortage = Number(r.orderShortageDowntime ?? ((r.promisedCapacity || 0) - (r.plannedHours || 0) - (r.downtimeHours || 0)));
+          const actualCap = Number(r.actualCapacity ?? ((r.operators || 0) * (r.hoursPerPersonDay ?? r.hoursPerLoanedPerson ?? 8)));
+          const prod = Number(r.productivity ?? (actualCap > 0 ? (((r.reportedHours || 0) + (r.downtimeHours || 0)) / actualCap) : 0));
+          return {
+            Datum: r.date,
+            Grupp: groupName,
+            PlaneradTid_h: r.plannedHours,
+            LovadKapacitet_h: r.promisedCapacity,
+            Stopptid_h: r.downtimeHours,
+            StopptidOrderbrist_h: shortage,
+            Slap_h: r.lagHours,
+            AvrapporteradTid_h: r.reportedHours,
+            AntalMontorer: r.operators,
+            TimmarPerPersonDag_h: r.hoursPerPersonDay ?? r.hoursPerLoanedPerson ?? 8,
+            VerkligKapacitet_h: actualCap,
+            Produktivitet: prod,
+            UtlanadPersonal_st: r.loanedStaff,
+            UtlanadPersonal_h: r.loanedHours,
+            AvrapporteratAntal: r.reportedQty,
+            RepLuftprovning: r.airTestRepair,
+            GodkandaAntal: r.goodQty,
+            Availability_A_Pct: r.availability,
+            Prestanda_P_Pct: r.performance,
+            Kvalitet_Q_Pct: r.quality,
+            OEE_Pct: r.oee
+          };
+        });
+        const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{}]);
+        const safeSheetName = String(groupName || `Grupp ${idx + 1}`).replace(/[\\/?*[\]:]/g, '').slice(0, 31) || `Grupp ${idx + 1}`;
+        XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
+      });
+      XLSX.writeFile(wb, `OEE_Rapport_${new Date().toISOString().split('T')[0]}.xlsx`);
+      showToast('Excel-fil (.xlsx) skapad');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[s]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastDot = document.getElementById('toastDot');
+      toastMsg.textContent = msg;
+      toastDot.className = `w-2.5 h-2.5 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}`;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
