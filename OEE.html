@@ -69,7 +69,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 overflow-x-auto py-2">
         <div class="flex items-center gap-2" id="groupTabs"></div>
         <div id="integrationStatusBar" class="text-xs text-slate-400 whitespace-nowrap hidden sm:block">
-          Firebase: <span class="text-amber-400 font-semibold">Ansluter...</span> • Webhook: <span class="text-slate-400">Ej angiven</span>
+          Firebase: <span class="text-amber-400 font-semibold">Ansluter...</span> • Webhook: <span class="text-sky-400 font-semibold">Aktiv</span>
         </div>
       </div>
     </div>
@@ -430,9 +430,11 @@
   </div>
 
   <script>
-    const STORAGE_KEY_DATA = 'oee_4groups_data_v7';
-    const STORAGE_KEY_CFG = 'oee_4groups_config_v7';
+    const STORAGE_KEY_DATA = 'oee_4groups_data_v8';
+    const STORAGE_KEY_CFG = 'oee_4groups_config_v8';
     const FIRESTORE_DOC_PATH = ['oee_workspace', 'main_state'];
+
+    const EMBEDDED_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbymB2NqVdEeq-K2Qw4UzfNQHlwFBidsmabOM_9cBeyHGw8qGZ-U8n9CGbWCEzmhKwiaZg/exec';
 
     const EMBEDDED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyDgAwOowWCoqXfEqo2qoTQfaeWObxkV5Dw",
@@ -451,7 +453,7 @@
       perfFormula: 'reported_over_promised',
       qualFormula: 'good_over_reported',
       oeeFormula: 'a_x_p_x_q',
-      webhookUrl: '',
+      webhookUrl: EMBEDDED_WEBHOOK_URL,
       firebaseConfig: EMBEDDED_FIREBASE_CONFIG
     };
 
@@ -466,7 +468,9 @@
       merged.hoursPerLoanedPerson = Array.isArray(merged.hoursPerLoanedPerson) && merged.hoursPerLoanedPerson.length === 4
         ? merged.hoursPerLoanedPerson.map(h => Math.max(0, parseFloat(h) || 0))
         : [...DEFAULT_CONFIG.hoursPerLoanedPerson];
-      merged.webhookUrl = typeof merged.webhookUrl === 'string' ? merged.webhookUrl.trim() : '';
+      merged.webhookUrl = (typeof merged.webhookUrl === 'string' && merged.webhookUrl.trim())
+        ? merged.webhookUrl.trim()
+        : EMBEDDED_WEBHOOK_URL;
       merged.firebaseConfig = (merged.firebaseConfig && typeof merged.firebaseConfig === 'object' && merged.firebaseConfig.projectId)
         ? merged.firebaseConfig
         : EMBEDDED_FIREBASE_CONFIG;
@@ -1098,7 +1102,7 @@
     }
 
     function openSettings() {
-      document.getElementById('cfgWebhookUrl').value = config.webhookUrl || '';
+      document.getElementById('cfgWebhookUrl').value = config.webhookUrl || EMBEDDED_WEBHOOK_URL;
       document.getElementById('cfgFirebaseJson').value = config.firebaseConfig
         ? JSON.stringify(config.firebaseConfig, null, 2)
         : '';
@@ -1130,7 +1134,8 @@
         config.firebaseConfig = EMBEDDED_FIREBASE_CONFIG;
       }
 
-      config.webhookUrl = document.getElementById('cfgWebhookUrl').value.trim();
+      const whRaw = document.getElementById('cfgWebhookUrl').value.trim();
+      config.webhookUrl = whRaw || EMBEDDED_WEBHOOK_URL;
 
       [0, 1, 2, 3].forEach(i => {
         const nameVal = document.getElementById(`cfgGroup${i}`).value.trim();
