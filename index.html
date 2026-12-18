@@ -19,7 +19,6 @@
     .touch-btn:active {
       transform: scale(0.98);
     }
-    /* Anpassad scrollbar för listor */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -47,7 +46,6 @@
   <!-- ========================================================= -->
   <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Varumärke -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-lg shadow-inner">
           Q
@@ -63,7 +61,6 @@
         </div>
       </div>
 
-      <!-- Fliknavigation -->
       <nav class="flex items-center gap-1.5 bg-slate-800/90 p-1 rounded-xl border border-slate-700/80">
         <button onclick="switchTab('operator')" id="tab-operator" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm">
           Operatörsvy
@@ -79,13 +76,10 @@
         </button>
       </nav>
 
-      <!-- Aktiv station & Enhetslås -->
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold hidden sm:inline">Station:</span>
-          <select id="stationSelect" onchange="changeActiveStation(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer">
-            <!-- Fylls dynamiskt -->
-          </select>
+          <select id="stationSelect" onchange="changeActiveStation(this.value)" class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none cursor-pointer"></select>
         </div>
 
         <button onclick="copyStationShareLink()" title="Kopiera direktlänk för vald station" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
@@ -100,7 +94,6 @@
       </div>
     </div>
 
-    <!-- Banner när enheten är låst till en specifik station -->
     <div id="lockBanner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold py-1.5 px-4 text-center">
       ENHETLÅS AKTIVT: Denna surfplatta är låst till <span id="lockedStationName" class="underline"></span>. Inställningar kräver lösenord/PIN.
     </div>
@@ -111,11 +104,8 @@
   <!-- ========================================================= -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
 
-    <!-- ======================================================= -->
-    <!-- VY 1: OPERATÖRSVY (PROVNINGSPROTOKOLL & LOGG)           -->
-    <!-- ======================================================= -->
+    <!-- VY 1: OPERATÖRSVY -->
     <section id="view-operator" class="space-y-6">
-      <!-- KPI-översikt -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aktiv station</span>
@@ -139,9 +129,7 @@
         </div>
       </div>
 
-      <!-- Huvudgrid: Formulär (vänster) + Logg (höger) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- VÄNSTER: NYTT PROVNINGSPROTOKOLL -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
@@ -153,12 +141,11 @@
             </span>
           </div>
 
-          <!-- Monteringslina / Ursprungslina -->
           <div class="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
-                  Monteringslina (automatiskt kopplad till enhetens lina)
+                  Monteringslina (styr även aktivt felträd)
                 </p>
                 <p id="originLineHint" class="text-xs text-blue-700 mt-0.5">
                   Alla fel som registreras här kopplas till vald monteringslina.
@@ -171,7 +158,6 @@
             <div id="originLineButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
           </div>
 
-          <!-- Artikelnummer, Ordernummer, Operatörs-ID -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label for="serialInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
@@ -193,7 +179,6 @@
             </div>
           </div>
 
-          <!-- Stegvist felträd -->
           <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -219,7 +204,6 @@
 
             <div id="treeStepCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
 
-            <!-- Antal + Kommentar + Lägg till fel -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-1 items-end">
               <div class="sm:col-span-2">
                 <label for="defectQtyInput" class="block text-xs font-bold text-slate-700 mb-1">Antal</label>
@@ -237,7 +221,6 @@
             </div>
           </div>
 
-          <!-- Registrerade fel på detta objekt -->
           <div class="space-y-1.5">
             <label id="registeredDefectsLabel" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
               REGISTRERADE FEL PÅ DETTA OBJEKT (0)
@@ -247,7 +230,6 @@
             </div>
           </div>
 
-          <!-- Övrig anteckning -->
           <div class="space-y-1.5">
             <label for="generalNotesInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
               ÖVRIG ANTECKNING PÅ PROTOKOLL
@@ -255,7 +237,6 @@
             <textarea id="generalNotesInput" rows="2" placeholder="Valfri slutkommentar för provningen..." class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
           </div>
 
-          <!-- Spara / Rensa -->
           <div class="flex flex-wrap gap-3 pt-1">
             <button type="button" onclick="saveProtocol()" class="touch-btn flex-1 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
               <span>SPARA PROVNINGSPROTOKOLL</span>
@@ -266,7 +247,6 @@
           </div>
         </div>
 
-        <!-- HÖGER: SPARADE PROVNINGSPROTOKOLL -->
         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
@@ -297,25 +277,29 @@
       </div>
     </section>
 
-    <!-- ======================================================= -->
-    <!-- VY 2: FELTRÄDSHANTERARE (KOMPONENT -> DIREKTA FEL / UNDERGRUPPER -> FELKOD) -->
-    <!-- ======================================================= -->
+    <!-- VY 2: FELTRÄDSHANTERARE -->
     <section id="view-tree" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
           <div>
-            <h1 class="text-xl font-extrabold text-slate-900">Felträdshantering</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Lägg till felkoder direkt på en komponent (nivå 1) eller dela upp i undergrupper vid behov.</p>
+            <h1 class="text-xl font-extrabold text-slate-900">
+              Felträdshantering — <span id="treeLineBadge" class="text-blue-700 font-mono">L1</span>
+            </h1>
+            <p class="text-xs text-slate-500 mt-0.5">Varje monteringslina har ett eget felträd. Lägg till felkoder direkt på en komponent (nivå 1) eller i undergrupper.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="resetFaultTreeToDefault()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
+            <select id="treeLineSelect" onchange="changeTreeEditingLine(this.value)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800"></select>
+            <select id="copyTreeSourceSelect" class="bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-700"></select>
+            <button type="button" onclick="copyFaultTreeFromSelectedSource()" class="text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3.5 py-2.5 rounded-xl transition">
+              Kopiera felträd hit
+            </button>
+            <button type="button" onclick="resetFaultTreeToDefault()" class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2.5 rounded-xl transition">
               Återställ standardfelträd
             </button>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <!-- KOLUMN 1: KOMPONENTER / HUVUDGRUPPER -->
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">1. Komponent / Område</h2>
@@ -334,7 +318,6 @@
             <div id="treeCategoriesList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- KOLUMN 2: VALFRI UNDERGRUPP ELLER DIREKT PÅ KOMPONENT -->
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">2. Nivå / Undergrupp</h2>
@@ -349,7 +332,6 @@
             <div id="treeSubcategoriesList" class="space-y-2 max-h-[430px] overflow-y-auto pr-1"></div>
           </div>
 
-          <!-- KOLUMN 3: FELKODER -->
           <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">3. Felkoder</h2>
@@ -362,7 +344,7 @@
                 <select id="newCodeSeverity" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-700">
                   <option value="KRITISK">Kritisk</option>
                   <option value="STOR" selected>Stor</option>
-                  <option value="LINDG">Lindrig</option>
+                  <option value="LINDRIG">Lindrig</option>
                 </select>
               </div>
               <div class="flex gap-2">
@@ -377,9 +359,7 @@
       </div>
     </section>
 
-    <!-- ======================================================= -->
-    <!-- VY 3: LINOR & PROVBÄNKAR                                -->
-    <!-- ======================================================= -->
+    <!-- VY 3: LINOR & PROVBÄNKAR -->
     <section id="view-stations" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
@@ -392,7 +372,6 @@
           </button>
         </div>
 
-        <!-- Lägg till ny lina eller provbänk -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">Lägg till ny station</h2>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -408,7 +387,6 @@
           </div>
         </div>
 
-        <!-- Sektion: Monteringslinor -->
         <div class="space-y-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
@@ -417,7 +395,6 @@
           <div id="assemblyLinesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
 
-        <!-- Sektion: Provbänkar -->
         <div class="space-y-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
@@ -428,26 +405,18 @@
       </div>
     </section>
 
-    <!-- ======================================================= -->
-    <!-- VY 4: JSON DATABAS, MOLNSYNK & EXPORT                    -->
-    <!-- ======================================================= -->
+    <!-- VY 4: JSON DATABAS, MOLNSYNK & EXPORT -->
     <section id="view-json" class="hidden space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <h1 class="text-xl font-extrabold text-slate-900">JSON Databas, Molnsynk &amp; Export</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Hela systemets data (protokoll, felträd, linor, provbänkar och låsstatus) lagras som strukturerad JSON.</p>
+            <p class="text-xs text-slate-500 mt-0.5">Hela systemets data (protokoll, felträd per lina, linor, provbänkar och låsstatus) lagras som strukturerad JSON.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="copyLiveJSON()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-              Kopiera JSON
-            </button>
-            <button onclick="exportFullJSON()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-              Ladda ner .JSON
-            </button>
-            <button onclick="exportProtocolsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-              Exportera Protokoll (.CSV)
-            </button>
+            <button onclick="copyLiveJSON()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Kopiera JSON</button>
+            <button onclick="exportFullJSON()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Ladda ner .JSON</button>
+            <button onclick="exportProtocolsCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Exportera Protokoll (.CSV)</button>
             <label class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer transition">
               Importera .JSON
               <input type="file" accept=".json,application/json" onchange="importJSONFile(event)" class="hidden" />
@@ -455,9 +424,6 @@
           </div>
         </div>
 
-        <!-- ===================================================== -->
-        <!-- SEKTION A: DELAD MOLNDATABAS (FIREBASE FIRESTORE)     -->
-        <!-- ===================================================== -->
         <div class="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -466,59 +432,37 @@
                 <h2 class="text-base font-extrabold text-slate-900">Delad Molndatabas (Realtid mellan enheter)</h2>
               </div>
               <p class="text-xs text-slate-600 mt-1 max-w-3xl">
-                Koppla upp mot <strong>Firebase Firestore</strong> så att protokoll, felträd och linor/provbänkar synkas automatiskt i realtid mellan alla surfplattor och datorer. Lokal JSON i webbläsaren fungerar parallellt som backup.
+                Synkar protokoll, felträd per lina och stationer i realtid via Firebase Firestore. Lokal JSON fungerar som backup.
               </p>
             </div>
-            <span id="cloudStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">
-              Ej ansluten (Lokal JSON)
-            </span>
+            <span id="cloudStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">Ej ansluten (Lokal JSON)</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7 space-y-2">
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Firebase Projektkonfiguration (JSON)
-              </label>
-              <textarea id="firebaseConfigInput" rows="6" placeholder='{
-  "apiKey": "DIN_API_KEY",
-  "authDomain": "ditt-projekt.firebaseapp.com",
-  "projectId": "ditt-projekt-id",
-  "storageBucket": "ditt-projekt.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}' class="w-full bg-white border border-slate-300 rounded-xl p-3 font-mono text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Firebase Projektkonfiguration (JSON)</label>
+              <textarea id="firebaseConfigInput" rows="6" class="w-full bg-white border border-slate-300 rounded-xl p-3 font-mono text-xs text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
             </div>
 
             <div class="lg:col-span-5 space-y-3 bg-white/90 border border-slate-200/90 rounded-xl p-3.5">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                  Databas-samling (Collection)
-                </label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Databas-samling (Collection)</label>
                 <input type="text" id="firebaseCollectionInput" value="qtrack_provning_v1" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-800" />
               </div>
 
               <div class="flex flex-wrap gap-2 pt-1">
-                <button onclick="saveAndConnectCloudDb()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm">
-                  Spara &amp; Anslut
-                </button>
-                <button onclick="pushLocalStateToCloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-                  Skicka lokal JSON &rarr; Moln
-                </button>
-                <button onclick="disconnectCloudDb()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-                  Koppla från
-                </button>
+                <button onclick="saveAndConnectCloudDb()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm">Spara &amp; Anslut</button>
+                <button onclick="pushLocalStateToCloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Skicka lokal JSON &rarr; Moln</button>
+                <button onclick="disconnectCloudDb()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Koppla från</button>
               </div>
 
               <p id="cloudSyncLog" class="text-[11px] text-slate-500 font-mono break-words">
-                Tips: I Firebase Console &rarr; Firestore Database &rarr; Skapa databas (Testläge för snabb start), klistra in config och klicka "Spara &amp; Anslut".
+                Tips: I Firebase Console &rarr; Firestore Database &rarr; Skapa databas, klistra in config och klicka "Spara &amp; Anslut".
               </p>
             </div>
           </div>
         </div>
 
-        <!-- ===================================================== -->
-        <!-- SEKTION B: DIREKT LIVE-SYNK TILL LOKAL CSV / EXCEL      -->
-        <!-- ===================================================== -->
         <div class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/40 p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -527,31 +471,21 @@
                 <h2 class="text-base font-extrabold text-slate-900">Automatisk Kalkylark- &amp; Excel-synk (Apps Script / Webhook)</h2>
               </div>
               <p class="text-xs text-slate-600 mt-1 max-w-3xl">
-                Skickar varje sparat protokoll automatiskt i bakgrunden — ingen lokal CSV behöver kopplas på enheterna.
+                Skickar varje sparat protokoll automatiskt i bakgrunden med formelskydd för kalkylark.
               </p>
             </div>
-            <span id="liveCsvBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">
-              Ej aktiv
-            </span>
+            <span id="liveCsvBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700">Ej aktiv</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
             <div class="lg:col-span-7">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Webhook / Google Apps Script Web App URL
-              </label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Webhook / Google Apps Script Web App URL</label>
               <input type="url" id="sheetWebhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 font-mono text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
             </div>
             <div class="lg:col-span-5 flex flex-wrap gap-2 lg:pt-5">
-              <button onclick="saveSheetWebhookUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm">
-                Spara URL
-              </button>
-              <button onclick="flushSheetWebhookQueue(true)" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-                Skicka kö &amp; Testa
-              </button>
-              <button onclick="copyAppsScriptTemplate()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition">
-                Kopiera Google Sheets-skript
-              </button>
+              <button onclick="saveSheetWebhookUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm">Spara URL</button>
+              <button onclick="flushSheetWebhookQueue(true)" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition">Skicka kö &amp; Testa</button>
+              <button onclick="copyAppsScriptTemplate()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-2.5 rounded-xl transition">Kopiera Google Sheets-skript</button>
             </div>
           </div>
 
@@ -561,37 +495,27 @@
           </div>
         </div>
 
-        <!-- Redigerbar JSON-vy -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">
-              Databasstruktur (JSON) — Kan redigeras och tillämpas direkt
-            </label>
-            <button onclick="applyEditedJSON()" class="bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
-              Spara JSON-ändringar till databas
-            </button>
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-600">Databasstruktur (JSON) — Kan redigeras och tillämpas direkt</label>
+            <button onclick="applyEditedJSON()" class="bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition">Spara JSON-ändringar till databas</button>
           </div>
           <textarea id="jsonEditorArea" rows="18" class="w-full bg-slate-950 text-emerald-400 font-mono text-xs rounded-2xl p-4 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
 
-        <!-- Farlig zon: Återställ fabriksdata -->
         <div class="border border-rose-200 bg-rose-50/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 class="text-sm font-extrabold text-rose-900">Återställ hela systemet</h3>
             <p class="text-xs text-rose-700">Raderar alla sparade protokoll och återställer felträd, linor och provbänkar till standard.</p>
           </div>
-          <button onclick="factoryResetDatabase()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition">
-            Återställ fabriksdata
-          </button>
+          <button onclick="factoryResetDatabase()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition">Återställ fabriksdata</button>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- ========================================================= -->
-  <!-- MODAL: PIN-KOD FÖR UPPLÅSNING AV ENHET / INSTÄLLNINGAR    -->
-  <!-- ========================================================= -->
+  <!-- PIN-MODAL -->
   <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center gap-3">
@@ -612,14 +536,8 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- TOAST-MEDDELANDE                                          -->
-  <!-- ========================================================= -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ========================================================= -->
-  <!-- APPLIKATIONSLOGIK & JSON-DATABAS                          -->
-  <!-- ========================================================= -->
   <script>
     const STORAGE_KEY = 'QTRACK_PROVNING_JSON_DB_V1';
     const ADMIN_PIN = '1234';
@@ -633,14 +551,14 @@
       measurementId: "G-92WNSH8ND9"
     }, null, 2);
 
-    // Standardfelträd (Komponent -> Undergrupp -> Felkod)
-    function getDefaultFaultTree() {
+    function cloneDefaultTree() {
       return [
         {
           id: 'cat-plug',
           code: 'PLG',
           name: 'Plugg',
           description: 'Skydds- och tätningspluggar',
+          codes: [],
           subcategories: [
             {
               id: 'sub-plug-seal',
@@ -649,7 +567,7 @@
                 { id: 'F-101', title: 'Plugg saknas eller ej åtdragen', severity: 'KRITISK' },
                 { id: 'F-102', title: 'Skadad gänga / skev isättning', severity: 'STOR' },
                 { id: 'F-103', title: 'Fel pluggdimension monterad', severity: 'STOR' },
-                { id: 'F-104', title: 'Skyddsplugg ej borttagen/monterad', severity: 'LINDG' }
+                { id: 'F-104', title: 'Skyddsplugg ej borttagen/monterad', severity: 'LINDRIG' }
               ]
             }
           ]
@@ -659,6 +577,7 @@
           code: 'TÄT',
           name: 'Tätning',
           description: 'O-ringar, packningar och tätningar',
+          codes: [],
           subcategories: [
             {
               id: 'sub-seal-oring',
@@ -675,6 +594,7 @@
           code: 'EL',
           name: 'Elanslutning',
           description: 'Kontaktdon, kablage och anslutning',
+          codes: [],
           subcategories: [
             {
               id: 'sub-el-conn',
@@ -690,6 +610,7 @@
           code: 'HUS',
           name: 'Hus / Chassi',
           description: 'Gjutgods och bearbetade ytor',
+          codes: [],
           subcategories: [
             {
               id: 'sub-housing-body',
@@ -704,7 +625,6 @@
       ];
     }
 
-    // Standardstationer: 4 Monteringslinor (L1-L4) + 6 Provbänkar (B1-B6)
     function getDefaultStations() {
       return [
         { id: 'L1', code: 'L1', name: 'Monteringslina 1', type: 'LINE', status: 'AKTIV' },
@@ -720,15 +640,12 @@
       ];
     }
 
-    // Exempelprotokoll vid första uppstart
     function getDefaultProtocols() {
       const now = new Date();
-      const iso1 = new Date(now.getTime() - 1000 * 60 * 35).toISOString();
-      const iso2 = new Date(now.getTime() - 1000 * 60 * 12).toISOString();
       return [
         {
           id: 'PRT-' + (now.getTime() - 2100000),
-          timestamp: iso1,
+          timestamp: new Date(now.getTime() - 1000 * 60 * 35).toISOString(),
           stationId: 'L1',
           stationName: 'Monteringslina 1',
           stationType: 'LINE',
@@ -743,7 +660,7 @@
         },
         {
           id: 'PRT-' + (now.getTime() - 720000),
-          timestamp: iso2,
+          timestamp: new Date(now.getTime() - 1000 * 60 * 12).toISOString(),
           stationId: 'B1',
           stationName: 'Provbänk 1',
           stationType: 'BENCH',
@@ -762,45 +679,86 @@
     }
 
     function getDefaultData() {
+      const stations = getDefaultStations();
+      const baseTree = cloneDefaultTree();
+      const faultTreesByLine = {};
+      stations.filter(s => s.type === 'LINE').forEach(line => {
+        faultTreesByLine[line.id] = JSON.parse(JSON.stringify(baseTree));
+      });
       return {
-        meta: {
-          system: 'Q-Track',
-          version: '1.2.0',
-          updatedAt: new Date().toISOString()
-        },
+        meta: { system: 'Q-Track', version: '1.3.0', updatedAt: new Date().toISOString() },
         activeStationId: 'L1',
-        deviceLock: {
-          isLocked: false,
-          lockedStationId: 'L1'
-        },
-        cloudDb: {
-          enabled: true,
-          collectionName: 'qtrack_provning_v1',
-          configJson: DEFAULT_FIREBASE_CONFIG_JSON
-        },
-        sheetSync: {
-          webhookUrl: '',
-          queue: [],
-          lastSyncedAt: null,
-          lastError: null
-        },
-        stations: getDefaultStations(),
-        faultTree: getDefaultFaultTree(),
+        deviceLock: { isLocked: false, lockedStationId: 'L1' },
+        cloudDb: { enabled: true, collectionName: 'qtrack_provning_v1', configJson: DEFAULT_FIREBASE_CONFIG_JSON },
+        sheetSync: { webhookUrl: '', queue: [], lastSyncedAt: null, lastError: null },
+        stations,
+        faultTreesByLine,
+        faultTree: baseTree,
         protocols: getDefaultProtocols()
       };
     }
 
-    // Applikationstillstånd i minnet
+    function sanitizeSpreadsheetCell(value) {
+      const str = String(value ?? '');
+      return /^[=+\-@]/.test(str.trimStart()) ? "'" + str : str;
+    }
+
+    function getAssemblyLines(source = appState) {
+      return (source.stations || []).filter(s => s.type === 'LINE');
+    }
+
+    function ensureFaultTreesByLine(source = appState) {
+      const lines = getAssemblyLines(source);
+      const fallbackTree = Array.isArray(source.faultTree) && source.faultTree.length
+        ? source.faultTree
+        : cloneDefaultTree();
+      const map = (source.faultTreesByLine && typeof source.faultTreesByLine === 'object')
+        ? { ...source.faultTreesByLine }
+        : {};
+
+      lines.forEach(line => {
+        if (!Array.isArray(map[line.id]) || !map[line.id].length) {
+          map[line.id] = JSON.parse(JSON.stringify(fallbackTree));
+        }
+      });
+
+      source.faultTreesByLine = map;
+      return map;
+    }
+
+    function getFaultTreeLineKey() {
+      const station = getActiveStation();
+      if (currentOriginLineId && currentOriginLineId !== 'UNKNOWN') return currentOriginLineId;
+      if (station?.type === 'LINE') return station.id;
+      return getAssemblyLines()[0]?.id || 'L1';
+    }
+
+    function getActiveFaultTree(lineId = null) {
+      const map = ensureFaultTreesByLine(appState);
+      const key = lineId || getFaultTreeLineKey();
+      if (!Array.isArray(map[key])) {
+        map[key] = cloneDefaultTree();
+      }
+      return map[key];
+    }
+
+    function setActiveFaultTree(newTree, lineId = null) {
+      const map = ensureFaultTreesByLine(appState);
+      const key = lineId || getFaultTreeLineKey();
+      map[key] = newTree;
+      appState.faultTree = newTree;
+    }
+
     let appState = loadDatabase();
     let currentOriginLineId = null;
+    let activeTreeLineId = null;
     let selectedDefects = [];
 
-    // Stegvis felträdsnavigering (null = välj komponent/område, catId = välj undergrupp/felkod, subId = välj felkod)
     let wizardCatId = null;
     let wizardSubId = null;
-    let wizardPickedCode = null; // { categoryName, subcategoryName, code, title, severity }
+    let wizardPickedCode = null;
 
-    let activeTreeCatId = appState.faultTree[0]?.id || null;
+    let activeTreeCatId = null;
     let activeTreeSubId = 'DIRECT';
     let activeTab = 'operator';
     let pendingProtectedAction = null;
@@ -815,40 +773,20 @@
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return fallback;
 
-        const stations = Array.isArray(parsed.stations) && parsed.stations.length
-          ? parsed.stations
-          : fallback.stations;
-        const faultTree = Array.isArray(parsed.faultTree) && parsed.faultTree.length
-          ? parsed.faultTree
-          : fallback.faultTree;
-        const protocols = Array.isArray(parsed.protocols)
-          ? parsed.protocols
-          : fallback.protocols;
-
-        const mergedCloudDb = {
-          ...fallback.cloudDb,
-          ...(parsed.cloudDb || {})
-        };
+        const stations = Array.isArray(parsed.stations) && parsed.stations.length ? parsed.stations : fallback.stations;
+        const protocols = Array.isArray(parsed.protocols) ? parsed.protocols : fallback.protocols;
+        const mergedCloudDb = { ...fallback.cloudDb, ...(parsed.cloudDb || {}) };
         if (!mergedCloudDb.configJson || !String(mergedCloudDb.configJson).trim()) {
           mergedCloudDb.configJson = DEFAULT_FIREBASE_CONFIG_JSON;
         }
+        const activeStationId = stations.some(s => s.id === parsed.activeStationId) ? parsed.activeStationId : stations[0].id;
 
-        const activeStationId = stations.some(s => s.id === parsed.activeStationId)
-          ? parsed.activeStationId
-          : stations[0].id;
-
-        return {
+        const merged = {
           ...fallback,
           ...parsed,
-          meta: {
-            ...fallback.meta,
-            ...(parsed.meta || {})
-          },
+          meta: { ...fallback.meta, ...(parsed.meta || {}) },
           activeStationId,
-          deviceLock: {
-            ...fallback.deviceLock,
-            ...(parsed.deviceLock || {})
-          },
+          deviceLock: { ...fallback.deviceLock, ...(parsed.deviceLock || {}) },
           cloudDb: mergedCloudDb,
           sheetSync: {
             ...fallback.sheetSync,
@@ -856,9 +794,11 @@
             queue: Array.isArray(parsed.sheetSync?.queue) ? parsed.sheetSync.queue : []
           },
           stations,
-          faultTree,
           protocols
         };
+        ensureFaultTreesByLine(merged);
+        merged.faultTree = merged.faultTreesByLine[activeStationId] || merged.faultTree || cloneDefaultTree();
+        return merged;
       } catch (err) {
         console.warn('Kunde inte läsa lokal databas, använder standarddata:', err);
         return fallback;
@@ -867,19 +807,15 @@
 
     function saveDatabase(options = {}) {
       try {
-        appState.meta = {
-          ...(appState.meta || { system: 'Q-Track', version: '1.2.0' }),
-          updatedAt: new Date().toISOString()
-        };
+        ensureFaultTreesByLine(appState);
+        appState.meta = { ...(appState.meta || { system: 'Q-Track', version: '1.3.0' }), updatedAt: new Date().toISOString() };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         updateLiveJSONPreview();
         if (!options.skipCloudSync && appState.cloudDb?.enabled && cloudDbInstance) {
-          pushConfigStateToCloud().catch(err => {
-            console.warn('Kunde inte synka konfiguration till molnet:', err);
-          });
+          pushConfigStateToCloud().catch(err => console.warn('Molnsynk misslyckades:', err));
         }
       } catch (err) {
-        console.error('Fel vid sparning till localStorage:', err);
+        console.error('Fel vid sparning:', err);
         showToast('Kunde inte spara lokalt i webbläsaren.', 'error');
       }
     }
@@ -888,15 +824,16 @@
       return appState.stations.find(s => s.id === appState.activeStationId) || appState.stations[0];
     }
 
-    function getAssemblyLines() {
-      return appState.stations.filter(s => s.type === 'LINE');
-    }
-
     function syncFormOriginWithActiveStation(force = false) {
       const station = getActiveStation();
       if (!station) return;
       if (force || !currentOriginLineId) {
         currentOriginLineId = station.type === 'LINE' ? station.id : (getAssemblyLines()[0]?.id || station.id);
+      }
+      if (!activeTreeLineId || !getAssemblyLines().some(l => l.id === activeTreeLineId)) {
+        activeTreeLineId = currentOriginLineId && currentOriginLineId !== 'UNKNOWN'
+          ? currentOriginLineId
+          : (getAssemblyLines()[0]?.id || 'L1');
       }
     }
 
@@ -914,7 +851,7 @@
       const formBadge = document.getElementById('formStationBadge');
       const pickerCode = document.getElementById('treePickerStationCode');
       if (formBadge && station) formBadge.textContent = station.name;
-      if (pickerCode && station) pickerCode.textContent = station.code;
+      if (pickerCode && station) pickerCode.textContent = getFaultTreeLineKey();
     }
 
     function renderOriginLineSelector() {
@@ -936,11 +873,10 @@
         const chosen = options.find(o => o.id === currentOriginLineId);
         activeBadge.textContent = `Kopplad till: ${chosen ? chosen.code : (station?.code || 'L1')}`;
       }
-
       if (hint) {
         hint.textContent = station?.type === 'BENCH'
-          ? `Provbänk ${station.code} — välj ursprungslina för spårbarhet.`
-          : 'Alla fel som registreras här kopplas till vald monteringslina.';
+          ? `Provbänk ${station.code} — välj ursprungslina för felträd och spårbarhet.`
+          : 'Alla fel som registreras här kopplas till vald monteringslinas felträd.';
       }
 
       container.innerHTML = options.map(opt => {
@@ -948,9 +884,7 @@
         return `
           <button type="button" onclick="selectOriginLine('${escapeJs(opt.id)}')"
             class="touch-btn px-3 py-2 rounded-xl border text-xs font-extrabold text-center transition flex items-center justify-center gap-1 ${
-              selected
-                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
+              selected ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white hover:bg-slate-100 text-slate-600 border-slate-200'
             }">
             <span>${escapeHtml(opt.label)}</span>
             ${selected ? '<span>&#10003;</span>' : ''}
@@ -961,7 +895,18 @@
 
     function selectOriginLine(lineId) {
       currentOriginLineId = lineId;
+      if (lineId !== 'UNKNOWN') {
+        activeTreeLineId = lineId;
+      }
+      wizardCatId = null;
+      wizardSubId = null;
+      wizardPickedCode = null;
+      activeTreeCatId = null;
+      activeTreeSubId = 'DIRECT';
       renderOriginLineSelector();
+      renderStationSelect();
+      renderDefectPicker();
+      renderFaultTreeManager();
     }
 
     function changeActiveStation(stationId) {
@@ -973,9 +918,16 @@
       if (!appState.stations.some(s => s.id === stationId)) return;
       appState.activeStationId = stationId;
       syncFormOriginWithActiveStation(true);
+      wizardCatId = null;
+      wizardSubId = null;
+      wizardPickedCode = null;
+      activeTreeCatId = null;
+      activeTreeSubId = 'DIRECT';
       saveDatabase();
       renderStationSelect();
       renderOriginLineSelector();
+      renderDefectPicker();
+      renderFaultTreeManager();
       renderStationsManager();
       updateStats();
       renderProtocolsList();
@@ -986,13 +938,10 @@
       try {
         const url = new URL(window.location.href);
         url.searchParams.set('station', stationId);
-        if (lock) {
-          url.searchParams.set('lock', '1');
-        } else {
-          url.searchParams.delete('lock');
-        }
+        if (lock) url.searchParams.set('lock', '1');
+        else url.searchParams.delete('lock');
         return url.toString();
-      } catch (err) {
+      } catch {
         return `?station=${encodeURIComponent(stationId)}${lock ? '&lock=1' : ''}`;
       }
     }
@@ -1008,16 +957,12 @@
         const params = new URLSearchParams(window.location.search);
         const stationParam = (params.get('station') || '').trim().toUpperCase();
         const lockParam = params.get('lock');
-
         if (stationParam && appState.stations.some(s => s.id === stationParam)) {
           appState.activeStationId = stationParam;
           syncFormOriginWithActiveStation(true);
         }
         if (lockParam === '1' || lockParam === 'true') {
-          appState.deviceLock = {
-            isLocked: true,
-            lockedStationId: appState.activeStationId
-          };
+          appState.deviceLock = { isLocked: true, lockedStationId: appState.activeStationId };
         }
       } catch (err) {
         console.warn('Kunde inte tolka URL-parametrar:', err);
@@ -1035,36 +980,17 @@
       const btn = document.getElementById('lockToggleBtn');
       const btnText = document.getElementById('lockBtnText');
       const stationSelect = document.getElementById('stationSelect');
-
       const lockedStation = appState.stations.find(s => s.id === appState.deviceLock?.lockedStationId) || getActiveStation();
 
-      if (banner) {
-        banner.classList.toggle('hidden', !isLocked);
-      }
-      if (lockedStationName && lockedStation) {
-        lockedStationName.textContent = `${lockedStation.code} · ${lockedStation.name}`;
-      }
-      if (stationSelect) {
-        stationSelect.disabled = isLocked;
-      }
-      if (btnText) {
-        btnText.textContent = isLocked ? 'Lås upp' : 'Lås enhet';
-      }
+      if (banner) banner.classList.toggle('hidden', !isLocked);
+      if (lockedStationName && lockedStation) lockedStationName.textContent = `${lockedStation.code} · ${lockedStation.name}`;
+      if (stationSelect) stationSelect.disabled = isLocked;
+      if (btnText) btnText.textContent = isLocked ? 'Lås upp' : 'Lås enhet';
       if (btn) {
         btn.className = isLocked
           ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition'
           : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition';
       }
-
-      ['tree', 'stations', 'json'].forEach(tabName => {
-        const tabBtn = document.getElementById(`tab-${tabName}`);
-        if (!tabBtn) return;
-        if (isLocked && activeTab !== tabName) {
-          tabBtn.classList.add('opacity-75');
-        } else {
-          tabBtn.classList.remove('opacity-75');
-        }
-      });
     }
 
     function toggleDeviceLock() {
@@ -1077,10 +1003,7 @@
         }, 'Lås upp enhet & inställningar');
       } else {
         const station = getActiveStation();
-        appState.deviceLock = {
-          isLocked: true,
-          lockedStationId: station.id
-        };
+        appState.deviceLock = { isLocked: true, lockedStationId: station.id };
         if (activeTab !== 'operator') {
           activeTab = 'operator';
           applyActiveTabUI();
@@ -1097,7 +1020,6 @@
       const titleEl = document.getElementById('pinModalTitle');
       const input = document.getElementById('pinCodeInput');
       const errMsg = document.getElementById('pinErrorMsg');
-
       if (titleEl) titleEl.textContent = title;
       if (errMsg) errMsg.classList.add('hidden');
       if (input) {
@@ -1109,21 +1031,16 @@
 
     function closePinModal() {
       pendingProtectedAction = null;
-      const modal = document.getElementById('pinModal');
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('pinModal')?.classList.add('hidden');
     }
 
     function verifyUnlockPin() {
       const input = document.getElementById('pinCodeInput');
       const errMsg = document.getElementById('pinErrorMsg');
-      const entered = (input?.value || '').trim();
-
-      if (entered === ADMIN_PIN) {
+      if ((input?.value || '').trim() === ADMIN_PIN) {
         const action = pendingProtectedAction;
         closePinModal();
-        if (typeof action === 'function') {
-          action();
-        }
+        if (typeof action === 'function') action();
       } else if (errMsg) {
         errMsg.classList.remove('hidden');
         input?.focus();
@@ -1132,20 +1049,14 @@
 
     function applyActiveTabUI() {
       ['operator', 'tree', 'stations', 'json'].forEach(name => {
-        const section = document.getElementById(`view-${name}`);
+        document.getElementById(`view-${name}`)?.classList.toggle('hidden', name !== activeTab);
         const btn = document.getElementById(`tab-${name}`);
-        if (section) {
-          section.classList.toggle('hidden', name !== activeTab);
-        }
         if (btn) {
-          if (name === activeTab) {
-            btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm';
-          } else {
-            btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:bg-slate-700 hover:text-white';
-          }
+          btn.className = name === activeTab
+            ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm'
+            : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:bg-slate-700 hover:text-white';
         }
       });
-
       if (activeTab === 'tree') renderFaultTreeManager();
       if (activeTab === 'stations') renderStationsManager();
       if (activeTab === 'json') updateLiveJSONPreview();
@@ -1158,8 +1069,7 @@
 
     function switchTab(tabName) {
       if (tabName === activeTab) return;
-      const protectedTabs = ['tree', 'stations', 'json'];
-      if (protectedTabs.includes(tabName) && isSettingsRestricted()) {
+      if (['tree', 'stations', 'json'].includes(tabName) && isSettingsRestricted()) {
         openPinModal(() => {
           activeTab = tabName;
           applyActiveTabUI();
@@ -1181,8 +1091,7 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
         showToast(successMsg, 'success');
-      } catch (err) {
-        console.warn('Kunde inte kopiera till urklipp:', err);
+      } catch {
         showToast('Kunde inte kopiera automatiskt.', 'error');
       }
     }
@@ -1191,9 +1100,7 @@
       const logEl = document.getElementById('cloudSyncLog');
       if (logEl) {
         logEl.textContent = message;
-        logEl.className = isError
-          ? 'text-[11px] text-rose-600 font-mono break-words'
-          : 'text-[11px] text-slate-600 font-mono break-words';
+        logEl.className = isError ? 'text-[11px] text-rose-600 font-mono break-words' : 'text-[11px] text-slate-600 font-mono break-words';
       }
     }
 
@@ -1201,47 +1108,23 @@
       const dot = document.getElementById('cloudStatusDot');
       const badge = document.getElementById('cloudStatusBadge');
       const kpiStatus = document.getElementById('kpiCloudSyncStatus');
-
       const isEnabled = Boolean(appState.cloudDb?.enabled);
       const isConnected = Boolean(cloudDbInstance);
 
-      if (dot) {
-        dot.className = isConnected
-          ? 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse'
-          : isEnabled
-            ? 'w-3 h-3 rounded-full bg-amber-400'
-            : 'w-3 h-3 rounded-full bg-slate-400';
-      }
+      if (dot) dot.className = isConnected ? 'w-3 h-3 rounded-full bg-emerald-500 animate-pulse' : isEnabled ? 'w-3 h-3 rounded-full bg-amber-400' : 'w-3 h-3 rounded-full bg-slate-400';
       if (badge) {
-        if (isConnected) {
-          badge.textContent = 'Ansluten (Realtid aktiv)';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        } else if (isEnabled) {
-          badge.textContent = 'Väntar på Firebase...';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
-        } else {
-          badge.textContent = 'Ej ansluten (Lokal JSON)';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
-        }
+        badge.textContent = isConnected ? 'Ansluten (Realtid aktiv)' : isEnabled ? 'Väntar på Firebase...' : 'Ej ansluten (Lokal JSON)';
+        badge.className = isConnected ? 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800' : isEnabled ? 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800' : 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
       }
       if (kpiStatus) {
-        kpiStatus.textContent = isConnected
-          ? 'Molnsynk aktiv (Firestore)'
-          : isEnabled
-            ? 'Lokal JSON · Ansluter moln...'
-            : 'Lokal JSON aktiv';
-        kpiStatus.className = isConnected
-          ? 'text-[11px] font-semibold text-emerald-600 mt-0.5'
-          : 'text-[11px] font-semibold text-slate-500 mt-0.5';
+        kpiStatus.textContent = isConnected ? 'Molnsynk aktiv (Firestore)' : isEnabled ? 'Lokal JSON · Ansluter moln...' : 'Lokal JSON aktiv';
+        kpiStatus.className = isConnected ? 'text-[11px] font-semibold text-emerald-600 mt-0.5' : 'text-[11px] font-semibold text-slate-500 mt-0.5';
       }
     }
 
     function loadFirebaseSdkScripts() {
       return new Promise((resolve, reject) => {
-        if (window.firebase && window.firebase.firestore) {
-          resolve(window.firebase);
-          return;
-        }
+        if (window.firebase && window.firebase.firestore) return resolve(window.firebase);
         const existingApp = document.querySelector('script[data-qtrack-firebase-app="1"]');
         if (existingApp) {
           existingApp.addEventListener('load', () => resolve(window.firebase));
@@ -1259,19 +1142,13 @@
           fsScript.onerror = () => reject(new Error('Kunde inte ladda Firebase Firestore SDK.'));
           document.head.appendChild(fsScript);
         };
-        appScript.onerror = () => reject(new Error('Kunde inte ladda Firebase App SDK (kontrollera nätverk).'));
+        appScript.onerror = () => reject(new Error('Kunde inte ladda Firebase App SDK.'));
         document.head.appendChild(appScript);
       });
     }
 
     function cleanupCloudListeners() {
-      cloudDbUnbinders.forEach(unsub => {
-        try {
-          if (typeof unsub === 'function') unsub();
-        } catch (err) {
-          console.warn('Fel vid avregistrering av molnlyssnare:', err);
-        }
-      });
+      cloudDbUnbinders.forEach(unsub => { try { if (typeof unsub === 'function') unsub(); } catch {} });
       cloudDbUnbinders = [];
       cloudDbInstance = null;
       updateCloudStatusUI();
@@ -1289,19 +1166,19 @@
 
     async function pushConfigStateToCloud() {
       if (!cloudDbInstance) return;
-      const cfgDoc = getConfigCloudDoc(cloudDbInstance);
-      await cfgDoc.set({
+      ensureFaultTreesByLine(appState);
+      await getConfigCloudDoc(cloudDbInstance).set({
         meta: appState.meta,
         stations: appState.stations,
-        faultTree: appState.faultTree,
+        faultTreesByLine: appState.faultTreesByLine,
+        faultTree: getActiveFaultTree(),
         updatedAt: new Date().toISOString()
       }, { merge: true });
     }
 
     async function pushProtocolToCloud(protocol) {
       if (!cloudDbInstance || !protocol?.id) return;
-      const colRef = getProtocolCloudCollection(cloudDbInstance);
-      await colRef.doc(protocol.id).set(protocol, { merge: true });
+      await getProtocolCloudCollection(cloudDbInstance).doc(protocol.id).set(protocol, { merge: true });
     }
 
     async function pushLocalStateToCloud() {
@@ -1312,21 +1189,15 @@
       try {
         await pushConfigStateToCloud();
         const colRef = getProtocolCloudCollection(cloudDbInstance);
-        const batchSize = 400;
-        for (let i = 0; i < appState.protocols.length; i += batchSize) {
+        for (let i = 0; i < appState.protocols.length; i += 400) {
           const batch = cloudDbInstance.batch();
-          const slice = appState.protocols.slice(i, i + batchSize);
-          slice.forEach(p => {
-            if (p.id) {
-              batch.set(colRef.doc(p.id), p, { merge: true });
-            }
-          });
+          appState.protocols.slice(i, i + 400).forEach(p => { if (p.id) batch.set(colRef.doc(p.id), p, { merge: true }); });
           await batch.commit();
         }
         setCloudLog(`Synkade konfiguration och ${appState.protocols.length} protokoll till molnet (${new Date().toLocaleTimeString('sv-SE')}).`);
         showToast('Lokal JSON skickad till Firebase Firestore!', 'success');
       } catch (err) {
-        setCloudLog(`Fel vid uppladdning till molnet: ${err.message}`, true);
+        setCloudLog(`Fel vid uppladdning: ${err.message}`, true);
         showToast(`Kunde inte skicka till molnet: ${err.message}`, 'error');
       }
     }
@@ -1342,9 +1213,7 @@
       let parsedConfig;
       try {
         parsedConfig = JSON.parse(appState.cloudDb.configJson);
-        if (!parsedConfig || !parsedConfig.projectId || !parsedConfig.apiKey) {
-          throw new Error('Firebase-konfigurationen saknar projectId eller apiKey.');
-        }
+        if (!parsedConfig?.projectId || !parsedConfig?.apiKey) throw new Error('Saknar projectId eller apiKey.');
       } catch (err) {
         setCloudLog(`Ogiltig Firebase JSON: ${err.message}`, true);
         if (showFeedback) showToast(`Ogiltig Firebase-konfiguration: ${err.message}`, 'error');
@@ -1354,16 +1223,14 @@
       try {
         const firebase = await loadFirebaseSdkScripts();
         const appName = `qtrack_${parsedConfig.projectId}_${appState.cloudDb.collectionName}`;
-        const existingApp = firebase.apps.find(a => a.name === appName);
-        const fbApp = existingApp || firebase.initializeApp(parsedConfig, appName);
+        const fbApp = firebase.apps.find(a => a.name === appName) || firebase.initializeApp(parsedConfig, appName);
         const db = fbApp.firestore();
 
         cleanupCloudListeners();
         cloudDbInstance = db;
         updateCloudStatusUI();
 
-        const configDocRef = getConfigCloudDoc(db);
-        const unsubConfig = configDocRef.onSnapshot(snap => {
+        const unsubConfig = getConfigCloudDoc(db).onSnapshot(snap => {
           if (!snap.exists) {
             pushConfigStateToCloud().catch(() => {});
             return;
@@ -1372,84 +1239,51 @@
           let changed = false;
           if (Array.isArray(remote.stations) && remote.stations.length) {
             appState.stations = remote.stations;
-            if (!appState.stations.some(s => s.id === appState.activeStationId)) {
-              appState.activeStationId = appState.stations[0].id;
-            }
+            if (!appState.stations.some(s => s.id === appState.activeStationId)) appState.activeStationId = appState.stations[0].id;
             changed = true;
           }
-          if (Array.isArray(remote.faultTree) && remote.faultTree.length) {
+          if (remote.faultTreesByLine && typeof remote.faultTreesByLine === 'object') {
+            appState.faultTreesByLine = { ...ensureFaultTreesByLine(appState), ...remote.faultTreesByLine };
+            changed = true;
+          } else if (Array.isArray(remote.faultTree) && remote.faultTree.length) {
             appState.faultTree = remote.faultTree;
+            ensureFaultTreesByLine(appState);
             changed = true;
           }
           if (changed) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            renderStationSelect();
-            renderOriginLineSelector();
-            renderDefectPicker();
-            renderFaultTreeManager();
-            renderStationsManager();
-            updateStats();
-            updateLiveJSONPreview();
+            renderAll();
           }
-        }, err => {
-          console.warn('Firestore config-lyssnare fel:', err);
-          setCloudLog(`Molnlyssnare (konfig): ${err.message}`, true);
-        });
+        }, err => setCloudLog(`Molnlyssnare (konfig): ${err.message}`, true));
 
-        const protocolsColRef = getProtocolCloudCollection(db);
-        const unsubProtocols = protocolsColRef.orderBy('timestamp', 'desc').limit(250).onSnapshot(snapshot => {
+        const unsubProtocols = getProtocolCloudCollection(db).orderBy('timestamp', 'desc').limit(250).onSnapshot(snapshot => {
           const remoteProtocols = [];
-          snapshot.forEach(doc => {
-            const data = doc.data();
-            if (data && data.id) {
-              remoteProtocols.push(data);
-            }
-          });
-
+          snapshot.forEach(doc => { const data = doc.data(); if (data?.id) remoteProtocols.push(data); });
           const byId = new Map();
           remoteProtocols.forEach(p => byId.set(p.id, p));
-          (appState.protocols || []).forEach(p => {
-            if (!byId.has(p.id)) {
-              byId.set(p.id, p);
-            }
-          });
-
-          appState.protocols = Array.from(byId.values()).sort((a, b) =>
-            String(b.timestamp || '').localeCompare(String(a.timestamp || ''))
-          );
+          (appState.protocols || []).forEach(p => { if (!byId.has(p.id)) byId.set(p.id, p); });
+          appState.protocols = Array.from(byId.values()).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           updateStats();
           renderProtocolsList();
           updateLiveJSONPreview();
           setCloudLog(`Ansluten till ${parsedConfig.projectId} (${appState.cloudDb.collectionName}) · ${new Date().toLocaleTimeString('sv-SE')}`);
-        }, err => {
-          console.warn('Firestore protokoll-lyssnare fel:', err);
-          setCloudLog(`Molnlyssnare (protokoll): ${err.message}`, true);
-        });
+        }, err => setCloudLog(`Molnlyssnare (protokoll): ${err.message}`, true));
 
         cloudDbUnbinders.push(unsubConfig, unsubProtocols);
-        if (showFeedback) {
-          showToast(`Ansluten till Firebase (${parsedConfig.projectId})!`, 'success');
-        }
+        if (showFeedback) showToast(`Ansluten till Firebase (${parsedConfig.projectId})!`, 'success');
       } catch (err) {
         cleanupCloudListeners();
-        setCloudLog(`Kunde inte ansluta till Firebase: ${err.message}`, true);
-        if (showFeedback) {
-          showToast(`Molnanslutning misslyckades: ${err.message}`, 'error');
-        }
+        setCloudLog(`Kunde inte ansluta: ${err.message}`, true);
+        if (showFeedback) showToast(`Molnanslutning misslyckades: ${err.message}`, 'error');
       }
     }
 
     async function saveAndConnectCloudDb() {
-      const cfgInput = document.getElementById('firebaseConfigInput');
-      const colInput = document.getElementById('firebaseCollectionInput');
-      const configJson = (cfgInput?.value || '').trim() || DEFAULT_FIREBASE_CONFIG_JSON;
-      const collectionName = (colInput?.value || '').trim() || 'qtrack_provning_v1';
-
       appState.cloudDb = {
         enabled: true,
-        collectionName,
-        configJson
+        collectionName: (document.getElementById('firebaseCollectionInput')?.value || '').trim() || 'qtrack_provning_v1',
+        configJson: (document.getElementById('firebaseConfigInput')?.value || '').trim() || DEFAULT_FIREBASE_CONFIG_JSON
       };
       saveDatabase({ skipCloudSync: true });
       await initCloudDatabaseConnection(true);
@@ -1457,12 +1291,9 @@
 
     function disconnectCloudDb() {
       cleanupCloudListeners();
-      appState.cloudDb = {
-        ...(appState.cloudDb || {}),
-        enabled: false
-      };
+      appState.cloudDb = { ...(appState.cloudDb || {}), enabled: false };
       saveDatabase({ skipCloudSync: true });
-      setCloudLog('Frånkopplad från molnet. Kör nu endast lokal JSON i webbläsaren.');
+      setCloudLog('Frånkopplad från molnet.');
       showToast('Frånkopplad från molndatabasen.', 'info');
     }
 
@@ -1472,63 +1303,33 @@
       const statusText = document.getElementById('liveCsvStatusText');
       const queueText = document.getElementById('sheetQueueCountText');
       const urlInput = document.getElementById('sheetWebhookUrlInput');
-
       const syncState = appState.sheetSync || { webhookUrl: '', queue: [], lastSyncedAt: null, lastError: null };
       const hasUrl = Boolean(syncState.webhookUrl && syncState.webhookUrl.trim());
       const queueLen = Array.isArray(syncState.queue) ? syncState.queue.length : 0;
 
-      if (urlInput && document.activeElement !== urlInput) {
-        urlInput.value = syncState.webhookUrl || '';
-      }
-      if (dot) {
-        dot.className = syncState.lastError
-          ? 'w-3 h-3 rounded-full bg-rose-500'
-          : hasUrl
-            ? 'w-3 h-3 rounded-full bg-emerald-500'
-            : 'w-3 h-3 rounded-full bg-slate-400';
-      }
+      if (urlInput && document.activeElement !== urlInput) urlInput.value = syncState.webhookUrl || '';
+      if (dot) dot.className = syncState.lastError ? 'w-3 h-3 rounded-full bg-rose-500' : hasUrl ? 'w-3 h-3 rounded-full bg-emerald-500' : 'w-3 h-3 rounded-full bg-slate-400';
       if (badge) {
-        if (syncState.lastError) {
-          badge.textContent = 'Synkfel';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800';
-        } else if (hasUrl) {
-          badge.textContent = 'Aktiv (Webhook)';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        } else {
-          badge.textContent = 'Ej aktiv';
-          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
-        }
+        badge.textContent = syncState.lastError ? 'Synkfel' : hasUrl ? 'Aktiv (Webhook)' : 'Ej aktiv';
+        badge.className = syncState.lastError ? 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800' : hasUrl ? 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800' : 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-700';
       }
       if (statusText) {
-        if (syncState.lastError) {
-          statusText.textContent = `Senaste fel: ${syncState.lastError}`;
-        } else if (syncState.lastSyncedAt) {
-          statusText.textContent = `Senast synkad till kalkylark: ${new Date(syncState.lastSyncedAt).toLocaleString('sv-SE')}`;
-        } else if (hasUrl) {
-          statusText.textContent = 'Webhook sparad — skickar protokoll automatiskt.';
-        } else {
-          statusText.textContent = 'Ingen webhook-URL sparad ännu.';
-        }
+        statusText.textContent = syncState.lastError
+          ? `Senaste fel: ${syncState.lastError}`
+          : syncState.lastSyncedAt
+            ? `Senast synkad: ${new Date(syncState.lastSyncedAt).toLocaleString('sv-SE')}`
+            : hasUrl ? 'Webhook sparad — skickar protokoll automatiskt.' : 'Ingen webhook-URL sparad ännu.';
       }
-      if (queueText) {
-        queueText.textContent = `Köade protokoll: ${queueLen}`;
-      }
+      if (queueText) queueText.textContent = `Köade protokoll: ${queueLen}`;
     }
 
     function saveSheetWebhookUrl() {
-      const input = document.getElementById('sheetWebhookUrlInput');
-      const url = (input?.value || '').trim();
-      appState.sheetSync = {
-        ...(appState.sheetSync || { queue: [] }),
-        webhookUrl: url,
-        lastError: null
-      };
+      const url = (document.getElementById('sheetWebhookUrlInput')?.value || '').trim();
+      appState.sheetSync = { ...(appState.sheetSync || { queue: [] }), webhookUrl: url, lastError: null };
       saveDatabase({ skipCloudSync: true });
       updateSheetSyncUI();
       showToast(url ? 'Kalkylarks-webhook sparad!' : 'Webhook-URL rensad.', 'success');
-      if (url && (appState.sheetSync.queue || []).length > 0) {
-        flushSheetWebhookQueue(false);
-      }
+      if (url && (appState.sheetSync.queue || []).length > 0) flushSheetWebhookQueue(false);
     }
 
     function enqueueProtocolForSheet(protocol) {
@@ -1538,29 +1339,21 @@
       };
       saveDatabase({ skipCloudSync: true });
       updateSheetSyncUI();
-      if (appState.sheetSync.webhookUrl) {
-        flushSheetWebhookQueue(false);
-      }
+      if (appState.sheetSync.webhookUrl) flushSheetWebhookQueue(false);
     }
 
     async function flushSheetWebhookQueue(isManualTest = false) {
       const url = (appState.sheetSync?.webhookUrl || '').trim();
       if (!url) {
-        if (isManualTest) {
-          showToast('Ange en Webhook / Google Apps Script URL först.', 'error');
-        }
+        if (isManualTest) showToast('Ange en Webhook / Google Apps Script URL först.', 'error');
         return;
       }
-
       let queue = [...(appState.sheetSync?.queue || [])];
-      if (!queue.length && isManualTest && appState.protocols.length) {
-        queue = [appState.protocols[0]];
-      }
+      if (!queue.length && isManualTest && appState.protocols.length) queue = [appState.protocols[0]];
       if (!queue.length) {
         if (isManualTest) showToast('Ingen köad data att skicka.', 'info');
         return;
       }
-
       const remaining = [];
       let syncedCount = 0;
       for (const item of queue) {
@@ -1571,11 +1364,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               protocol: item,
-              defectsText: (item.defects || []).map(d => {
-                const qtyPrefix = (d.quantity && d.quantity > 1) ? `${d.quantity}x ` : '';
-                const cmt = d.comment ? ` (${d.comment})` : '';
-                return `${qtyPrefix}${d.code}: ${d.title}${cmt}`;
-              }).join(' | ')
+              defectsText: (item.defects || []).map(d => `${d.quantity > 1 ? d.quantity + 'x ' : ''}${d.code}: ${d.title}${d.comment ? ' (' + d.comment + ')' : ''}`).join(' | ')
             })
           });
           syncedCount += 1;
@@ -1584,7 +1373,6 @@
           appState.sheetSync.lastError = err.message;
         }
       }
-
       appState.sheetSync.queue = remaining;
       if (!remaining.length) {
         appState.sheetSync.lastError = null;
@@ -1592,32 +1380,33 @@
       }
       saveDatabase({ skipCloudSync: true });
       updateSheetSyncUI();
-
-      if (isManualTest || syncedCount > 0) {
-        showToast(`Skickade ${syncedCount} protokoll till kalkylarks-webhook.`, syncedCount > 0 ? 'success' : 'error');
-      }
+      if (isManualTest || syncedCount > 0) showToast(`Skickade ${syncedCount} protokoll till kalkylarks-webhook.`, syncedCount > 0 ? 'success' : 'error');
     }
 
     function copyAppsScriptTemplate() {
-      const scriptTemplate = `function doPost(e) {
+      const scriptTemplate = `function sanitizeCell(v) {
+  var s = String(v == null ? '' : v);
+  return /^[=+\\-@]/.test(s.trim()) ? "'" + s : s;
+}
+function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents || '{}');
   var p = data.protocol || {};
   sheet.appendRow([
-    p.id || '',
-    p.timestamp || new Date().toISOString(),
-    p.stationName || p.stationId || '',
-    p.originLineName || p.originLineId || '',
-    p.serialNumber || '',
-    p.articleNumber || '',
-    p.operatorId || '',
-    p.verdict || '',
-    data.defectsText || '',
-    p.notes || ''
+    sanitizeCell(p.id || ''),
+    sanitizeCell(p.timestamp || new Date().toISOString()),
+    sanitizeCell(p.stationName || p.stationId || ''),
+    sanitizeCell(p.originLineName || p.originLineId || ''),
+    sanitizeCell(p.serialNumber || ''),
+    sanitizeCell(p.articleNumber || ''),
+    sanitizeCell(p.operatorId || ''),
+    sanitizeCell(p.verdict || ''),
+    sanitizeCell(data.defectsText || ''),
+    sanitizeCell(p.notes || '')
   ]);
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }`;
-      copyTextToClipboard(scriptTemplate, 'Google Apps Script-mall kopierad!');
+      copyTextToClipboard(scriptTemplate, 'Google Apps Script-mall (med formelskydd) kopierad!');
     }
 
     function showToast(message, type = 'info') {
@@ -1632,38 +1421,24 @@
       toast.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-200 ${styles[type] || styles.info}`;
       toast.textContent = message;
       container.appendChild(toast);
-      setTimeout(() => {
-        toast.classList.add('opacity-0');
-        setTimeout(() => toast.remove(), 220);
-      }, 3000);
+      setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 220); }, 3000);
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function escapeJs(str) {
-      return String(str ?? '')
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '\\"');
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
     }
 
     function deriveVerdictFromDefects() {
       if (!selectedDefects.length) return 'GODKÄND';
-      const hasCriticalOrMajor = selectedDefects.some(d => d.severity === 'KRITISK' || d.severity === 'STOR');
-      return hasCriticalOrMajor ? 'UNDERKÄND' : 'ANMÄRKNING';
+      return selectedDefects.some(d => d.severity === 'KRITISK' || d.severity === 'STOR') ? 'UNDERKÄND' : 'ANMÄRKNING';
     }
 
     function countTotalCodesInCategory(cat) {
-      const directCount = (cat?.codes || []).length;
-      const subCount = (cat?.subcategories || []).reduce((sum, s) => sum + (s.codes || []).length, 0);
-      return directCount + subCount;
+      return (cat?.codes || []).length + (cat?.subcategories || []).reduce((sum, s) => sum + (s.codes || []).length, 0);
     }
 
     function resetTreeSelectionStep() {
@@ -1681,13 +1456,10 @@
       wizardCatId = catId;
       wizardSubId = null;
       wizardPickedCode = null;
-      const cat = (appState.faultTree || []).find(c => c.id === catId);
+      const cat = getActiveFaultTree().find(c => c.id === catId);
       const directCodes = cat?.codes || [];
       const subs = cat?.subcategories || [];
-      // Om det inte finns direkta felkoder och bara en undergrupp, gå direkt till den undergruppen
-      if (!directCodes.length && subs.length === 1) {
-        wizardSubId = subs[0].id;
-      }
+      if (!directCodes.length && subs.length === 1) wizardSubId = subs[0].id;
       renderDefectPicker();
     }
 
@@ -1698,36 +1470,24 @@
     }
 
     function wizardPickCode(categoryName, subcategoryName, code, title, severity) {
-      if (
-        wizardPickedCode &&
+      const same = wizardPickedCode &&
         wizardPickedCode.categoryName === categoryName &&
         wizardPickedCode.subcategoryName === subcategoryName &&
         wizardPickedCode.code === code &&
-        wizardPickedCode.title === title
-      ) {
-        wizardPickedCode = null;
-      } else {
-        wizardPickedCode = { categoryName, subcategoryName, code, title, severity };
-      }
+        wizardPickedCode.title === title;
+      wizardPickedCode = same ? null : { categoryName, subcategoryName, code, title, severity };
       renderDefectPicker();
     }
 
     function addCurrentDefectToList() {
-      if (!wizardPickedCode) {
-        showToast('Välj en felkod i trädet först.', 'error');
-        return;
-      }
+      if (!wizardPickedCode) return showToast('Välj en felkod i trädet först.', 'error');
       const qtyInput = document.getElementById('defectQtyInput');
       const commentInput = document.getElementById('defectCommentInput');
-      const quantity = Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1);
-      const comment = (commentInput?.value || '').trim();
-
       selectedDefects.push({
         ...wizardPickedCode,
-        quantity,
-        comment
+        quantity: Math.max(1, parseInt(qtyInput?.value || '1', 10) || 1),
+        comment: (commentInput?.value || '').trim()
       });
-
       wizardPickedCode = null;
       if (qtyInput) qtyInput.value = '1';
       if (commentInput) commentInput.value = '';
@@ -1742,64 +1502,45 @@
       const addBtn = document.getElementById('addDefectBtn');
       const selectedContainer = document.getElementById('selectedDefectsContainer');
       const regLabel = document.getElementById('registeredDefectsLabel');
-
       if (!cardsGrid || !selectedContainer || !stepText) return;
 
-      const tree = appState.faultTree || [];
+      const tree = getActiveFaultTree();
       const activeCat = wizardCatId ? tree.find(c => c.id === wizardCatId) : null;
-      if (wizardCatId && !activeCat) {
-        wizardCatId = null;
-        wizardSubId = null;
-      }
+      if (wizardCatId && !activeCat) { wizardCatId = null; wizardSubId = null; }
       const directCodes = activeCat?.codes || [];
       const subs = activeCat?.subcategories || [];
       const activeSub = wizardSubId ? subs.find(s => s.id === wizardSubId) : null;
-      if (wizardSubId && !activeSub) {
-        wizardSubId = null;
-      }
+      if (wizardSubId && !activeSub) wizardSubId = null;
 
-      // Uppdatera knapp för "+ Lägg till fel"
       if (addBtn) {
-        if (wizardPickedCode) {
-          addBtn.disabled = false;
-          addBtn.className = 'touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer';
-        } else {
-          addBtn.disabled = true;
-          addBtn.className = 'touch-btn w-full bg-slate-200 text-slate-400 font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed';
-        }
+        addBtn.disabled = !wizardPickedCode;
+        addBtn.className = wizardPickedCode
+          ? 'touch-btn w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer'
+          : 'touch-btn w-full bg-slate-200 text-slate-400 font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed';
       }
 
-      // Uppdatera registrerade fel-listan
       const totalDefectUnits = selectedDefects.reduce((acc, d) => acc + (d.quantity || 1), 0);
-      if (regLabel) {
-        regLabel.textContent = `REGISTRERADE FEL PÅ DETTA OBJEKT (${totalDefectUnits})`;
-      }
+      if (regLabel) regLabel.textContent = `REGISTRERADE FEL PÅ DETTA OBJEKT (${totalDefectUnits})`;
 
       if (!selectedDefects.length) {
         selectedContainer.className = 'min-h-[54px] p-3 bg-slate-50/70 rounded-xl border border-slate-200 flex flex-wrap items-center justify-center gap-2';
         selectedContainer.innerHTML = '<span class="text-xs text-slate-400 font-medium">Inga fel tillagda på detta objekt ännu.</span>';
       } else {
         selectedContainer.className = 'min-h-[54px] p-3 bg-white rounded-xl border border-slate-200 flex flex-wrap items-center gap-2';
-        selectedContainer.innerHTML = selectedDefects.map((d, idx) => {
-          const qty = d.quantity || 1;
-          return `
-            <div class="inline-flex items-center gap-2 bg-rose-50 text-rose-950 border border-rose-200 px-3 py-1.5 rounded-xl text-xs">
-              <span class="font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px]">${qty}x</span>
-              <span class="font-mono font-bold text-rose-700">${escapeHtml(d.code)}</span>
-              <span class="font-bold">${escapeHtml(d.title)}</span>
-              ${d.comment ? `<span class="text-slate-600 italic">(${escapeHtml(d.comment)})</span>` : ''}
-              <button type="button" onclick="removeSelectedDefect(${idx})" title="Ta bort fel" class="text-rose-600 hover:text-rose-950 font-extrabold text-sm leading-none ml-1">&times;</button>
-            </div>
-          `;
-        }).join('');
+        selectedContainer.innerHTML = selectedDefects.map((d, idx) => `
+          <div class="inline-flex items-center gap-2 bg-rose-50 text-rose-950 border border-rose-200 px-3 py-1.5 rounded-xl text-xs">
+            <span class="font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded text-[10px]">${d.quantity || 1}x</span>
+            <span class="font-mono font-bold text-rose-700">${escapeHtml(d.code)}</span>
+            <span class="font-bold">${escapeHtml(d.title)}</span>
+            ${d.comment ? `<span class="text-slate-600 italic">(${escapeHtml(d.comment)})</span>` : ''}
+            <button type="button" onclick="removeSelectedDefect(${idx})" class="text-rose-600 hover:text-rose-950 font-extrabold text-sm leading-none ml-1">&times;</button>
+          </div>
+        `).join('');
       }
 
-      // Steg-rubrik och bakåtnavigering
       if (backBtns) {
         const navParts = [];
-        if (activeCat) {
-          navParts.push(`<button type="button" onclick="resetTreeSelectionStep()" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Alla komponenter</button>`);
-        }
+        if (activeCat) navParts.push(`<button type="button" onclick="resetTreeSelectionStep()" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Alla komponenter</button>`);
         if (activeSub && (directCodes.length > 0 || subs.length > 1)) {
           navParts.push(`<button type="button" onclick="wizardSelectCategory('${escapeJs(activeCat.id)}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold">Tillbaka till ${escapeHtml(activeCat.name)}</button>`);
         }
@@ -1807,111 +1548,62 @@
       }
 
       if (!activeCat) {
-        stepText.textContent = 'Steg 1: Välj överliggande komponent / område nedan...';
+        stepText.textContent = `Steg 1 (${getFaultTreeLineKey()}): Välj överliggande komponent / område nedan...`;
         cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
-        cardsGrid.innerHTML = tree.map(cat => {
-          const codeCount = countTotalCodesInCategory(cat);
-          return `
-            <button type="button" onclick="wizardSelectCategory('${escapeJs(cat.id)}')"
-              class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-white text-left transition flex flex-col justify-between gap-1 shadow-2xs">
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(cat.name)}</span>
-                <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md shrink-0">+${codeCount}</span>
-              </div>
-              <span class="text-xs text-slate-400 truncate">${escapeHtml(cat.description || cat.code || '')}</span>
-            </button>
-          `;
-        }).join('');
+        cardsGrid.innerHTML = tree.map(cat => `
+          <button type="button" onclick="wizardSelectCategory('${escapeJs(cat.id)}')" class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-white text-left transition flex flex-col justify-between gap-1 shadow-2xs">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(cat.name)}</span>
+              <span class="text-[11px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md shrink-0">+${countTotalCodesInCategory(cat)}</span>
+            </div>
+            <span class="text-xs text-slate-400 truncate">${escapeHtml(cat.description || cat.code || '')}</span>
+          </button>
+        `).join('');
         return;
       }
 
-      // Om vi inte har valt en specifik undergrupp ännu: visa direkta felkoder + eventuella undergrupper
+      const renderCodeCard = (subName, codeItem) => {
+        const isPicked = wizardPickedCode && wizardPickedCode.code === codeItem.id && wizardPickedCode.title === codeItem.title && wizardPickedCode.categoryName === activeCat.name && wizardPickedCode.subcategoryName === subName;
+        return `
+          <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '${escapeJs(subName)}', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
+            class="touch-btn p-3 rounded-xl border text-left transition flex items-start justify-between gap-2 ${isPicked ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800 border-slate-200'}">
+            <div class="min-w-0">
+              <span class="font-mono text-[11px] font-extrabold block ${isPicked ? 'text-blue-100' : 'text-blue-700'}">${escapeHtml(codeItem.id)}</span>
+              <span class="text-xs font-bold leading-snug block mt-0.5">${escapeHtml(codeItem.title)}</span>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${isPicked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${escapeHtml(codeItem.severity || 'STOR')}</span>
+          </button>
+        `;
+      };
+
       if (!activeSub && (directCodes.length > 0 || subs.length > 0)) {
-        if (wizardPickedCode) {
-          stepText.innerHTML = `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — fyll i antal/kommentar och klicka <strong>+ Lägg till fel</strong>.`;
-        } else {
-          stepText.innerHTML = `<span class="text-slate-800 font-bold">${escapeHtml(activeCat.name)}</span> &rarr; Välj felkod eller undergrupp nedan:`;
-        }
-
+        stepText.innerHTML = wizardPickedCode
+          ? `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — klicka <strong>+ Lägg till fel</strong>.`
+          : `<span class="text-slate-800 font-bold">${escapeHtml(activeCat.name)}</span> &rarr; Välj felkod eller undergrupp nedan:`;
         cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
-        const directCardsHtml = directCodes.map(codeItem => {
-          const isPicked = wizardPickedCode &&
-            wizardPickedCode.code === codeItem.id &&
-            wizardPickedCode.title === codeItem.title &&
-            wizardPickedCode.categoryName === activeCat.name &&
-            wizardPickedCode.subcategoryName === '';
-          return `
-            <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
-              class="touch-btn p-3 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
-                isPicked
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                  : 'bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800 border-slate-200'
-              }">
-              <div class="min-w-0">
-                <span class="font-mono text-[11px] font-extrabold block ${isPicked ? 'text-blue-100' : 'text-blue-700'}">${escapeHtml(codeItem.id)}</span>
-                <span class="text-xs font-bold leading-snug block mt-0.5">${escapeHtml(codeItem.title)}</span>
-              </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                isPicked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-              }">${escapeHtml(codeItem.severity || 'STOR')}</span>
-            </button>
-          `;
-        }).join('');
-
-        const subCardsHtml = subs.map(sub => {
-          const cCount = (sub.codes || []).length;
-          return `
-            <button type="button" onclick="wizardSelectSubcategory('${escapeJs(sub.id)}')"
-              class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-slate-50/70 text-left transition flex items-center justify-between gap-2">
-              <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Undergrupp</span>
-                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sub.name)}</span>
-              </div>
-              <span class="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">+${cCount} &rarr;</span>
-            </button>
-          `;
-        }).join('');
-
-        cardsGrid.innerHTML = directCardsHtml + subCardsHtml;
+        const directHtml = directCodes.map(c => renderCodeCard('', c)).join('');
+        const subHtml = subs.map(sub => `
+          <button type="button" onclick="wizardSelectSubcategory('${escapeJs(sub.id)}')" class="touch-btn p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-slate-50/70 text-left transition flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">Undergrupp</span>
+              <span class="text-sm font-extrabold text-slate-900">${escapeHtml(sub.name)}</span>
+            </div>
+            <span class="text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md">+${(sub.codes || []).length} &rarr;</span>
+          </button>
+        `).join('');
+        cardsGrid.innerHTML = directHtml + subHtml;
         return;
       }
 
       const codes = activeSub?.codes || [];
       const pathLabel = activeSub ? `${activeCat.name} / ${activeSub.name}` : activeCat.name;
-
-      if (wizardPickedCode) {
-        stepText.innerHTML = `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — fyll i antal/kommentar och klicka <strong>+ Lägg till fel</strong>.`;
-      } else {
-        stepText.innerHTML = `<span class="text-slate-800 font-bold">${escapeHtml(pathLabel)}</span> &rarr; Välj felkod nedan:`;
-      }
-
+      stepText.innerHTML = wizardPickedCode
+        ? `Vald felkod: <strong class="text-blue-700 font-mono">${escapeHtml(wizardPickedCode.code)}</strong> <strong class="text-slate-900">${escapeHtml(wizardPickedCode.title)}</strong> — klicka <strong>+ Lägg till fel</strong>.`
+        : `<span class="text-slate-800 font-bold">${escapeHtml(pathLabel)}</span> &rarr; Välj felkod nedan:`;
       cardsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
-      if (!codes.length) {
-        cardsGrid.innerHTML = '<p class="text-xs text-slate-400 italic col-span-2 py-2">Inga felkoder inlagda under denna komponent ännu.</p>';
-      } else {
-        cardsGrid.innerHTML = codes.map(codeItem => {
-          const isPicked = wizardPickedCode &&
-            wizardPickedCode.code === codeItem.id &&
-            wizardPickedCode.title === codeItem.title &&
-            wizardPickedCode.categoryName === activeCat.name;
-          return `
-            <button type="button" onclick="wizardPickCode('${escapeJs(activeCat.name)}', '${escapeJs(activeSub?.name || '')}', '${escapeJs(codeItem.id)}', '${escapeJs(codeItem.title)}', '${escapeJs(codeItem.severity || 'STOR')}')"
-              class="touch-btn p-3 rounded-xl border text-left transition flex items-start justify-between gap-2 ${
-                isPicked
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                  : 'bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800 border-slate-200'
-              }">
-              <div class="min-w-0">
-                <span class="font-mono text-[11px] font-extrabold block ${isPicked ? 'text-blue-100' : 'text-blue-700'}">${escapeHtml(codeItem.id)}</span>
-                <span class="text-xs font-bold leading-snug block mt-0.5">${escapeHtml(codeItem.title)}</span>
-              </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                isPicked ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-              }">${escapeHtml(codeItem.severity || 'STOR')}</span>
-            </button>
-          `;
-        }).join('');
-      }
+      cardsGrid.innerHTML = codes.length
+        ? codes.map(c => renderCodeCard(activeSub?.name || '', c)).join('')
+        : '<p class="text-xs text-slate-400 italic col-span-2 py-2">Inga felkoder inlagda under denna komponent ännu.</p>';
     }
 
     function removeSelectedDefect(index) {
@@ -1920,12 +1612,10 @@
     }
 
     function clearProtocolForm() {
-      const serialEl = document.getElementById('serialInput');
-      const articleEl = document.getElementById('articleInput');
-      const notesEl = document.getElementById('generalNotesInput');
-      if (serialEl) serialEl.value = '';
-      if (articleEl) articleEl.value = '';
-      if (notesEl) notesEl.value = '';
+      ['serialInput', 'articleInput', 'generalNotesInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
       selectedDefects = [];
       wizardCatId = null;
       wizardSubId = null;
@@ -1940,29 +1630,16 @@
       const articleEl = document.getElementById('articleInput');
       const operatorEl = document.getElementById('operatorInput');
       const notesEl = document.getElementById('generalNotesInput');
-
       const serialNumber = (serialEl?.value || '').trim();
       const articleNumber = (articleEl?.value || '').trim();
       const operatorId = (operatorEl?.value || '').trim();
       const notes = (notesEl?.value || '').trim();
 
-      if (!serialNumber) {
-        showToast('Ange ett Artikelnummer innan du sparar.', 'error');
-        serialEl?.focus();
-        return;
-      }
-      if (!operatorId) {
-        showToast('Ange ett Operatörs-ID innan du sparar.', 'error');
-        operatorEl?.focus();
-        return;
-      }
+      if (!serialNumber) return showToast('Ange ett Artikelnummer innan du sparar.', 'error'), serialEl?.focus();
+      if (!operatorId) return showToast('Ange ett Operatörs-ID innan du sparar.', 'error'), operatorEl?.focus();
 
       const activeStation = getActiveStation();
       const originLine = appState.stations.find(s => s.id === currentOriginLineId);
-      const originLineName = originLine
-        ? originLine.name
-        : (currentOriginLineId === 'UNKNOWN' ? 'Ej angiven lina' : (activeStation?.name || 'Okänd'));
-
       const protocol = {
         id: 'PRT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
         timestamp: new Date().toISOString(),
@@ -1970,7 +1647,7 @@
         stationName: activeStation?.name || 'Monteringslina 1',
         stationType: activeStation?.type || 'LINE',
         originLineId: currentOriginLineId || activeStation?.id || 'L1',
-        originLineName,
+        originLineName: originLine ? originLine.name : (currentOriginLineId === 'UNKNOWN' ? 'Ej angiven lina' : (activeStation?.name || 'Okänd')),
         serialNumber,
         articleNumber,
         operatorId,
@@ -1986,19 +1663,13 @@
       enqueueProtocolForSheet(protocol);
 
       if (cloudDbInstance) {
-        try {
-          await pushProtocolToCloud(protocol);
-        } catch (err) {
-          console.warn('Kunde inte spara protokoll direkt i Firestore:', err);
-        }
+        try { await pushProtocolToCloud(protocol); } catch (err) { console.warn('Firestore protokollfel:', err); }
       }
-
       clearProtocolForm();
       showToast(`Protokoll sparat (${protocol.serialNumber} · ${protocol.verdict})`, 'success');
     }
 
     function deleteProtocol(protocolId) {
-      if (!protocolId) return;
       appState.protocols = appState.protocols.filter(p => p.id !== protocolId);
       saveDatabase({ skipCloudSync: true });
       updateStats();
@@ -2010,54 +1681,34 @@
       const filterSelect = document.getElementById('protocolOriginLineFilter');
       if (!filterSelect) return;
       const currentVal = filterSelect.value || 'ALL';
-      const lines = getAssemblyLines();
       filterSelect.innerHTML = `
         <option value="ALL">Alla linor</option>
-        ${lines.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.code)} · ${escapeHtml(l.name)}</option>`).join('')}
+        ${getAssemblyLines().map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.code)} · ${escapeHtml(l.name)}</option>`).join('')}
         <option value="UNKNOWN">Ej angiven lina</option>
       `;
-      if (Array.from(filterSelect.options).some(o => o.value === currentVal)) {
-        filterSelect.value = currentVal;
-      }
+      if (Array.from(filterSelect.options).some(o => o.value === currentVal)) filterSelect.value = currentVal;
     }
 
     function renderProtocolsList() {
       const listEl = document.getElementById('protocolsList');
       if (!listEl) return;
-
       populateOriginLineFilterDropdown();
 
       const searchTerm = (document.getElementById('protocolSearchInput')?.value || '').trim().toLowerCase();
       const originFilter = document.getElementById('protocolOriginLineFilter')?.value || 'ALL';
       const verdictFilter = document.getElementById('protocolFilterVerdict')?.value || 'ALL';
       const onlyActiveStation = Boolean(document.getElementById('filterOnlyActiveStation')?.checked);
-      const labelEl = document.getElementById('filterStationLabel');
       const activeStation = getActiveStation();
 
-      if (labelEl && activeStation) {
-        labelEl.textContent = `${activeStation.code} · ${activeStation.name}`;
-      }
+      const labelEl = document.getElementById('filterStationLabel');
+      if (labelEl && activeStation) labelEl.textContent = `${activeStation.code} · ${activeStation.name}`;
 
       const filtered = (appState.protocols || []).filter(p => {
-        if (onlyActiveStation && activeStation && p.stationId !== activeStation.id) {
-          return false;
-        }
-        if (originFilter !== 'ALL' && p.originLineId !== originFilter) {
-          return false;
-        }
-        if (verdictFilter !== 'ALL' && p.verdict !== verdictFilter) {
-          return false;
-        }
+        if (onlyActiveStation && activeStation && p.stationId !== activeStation.id) return false;
+        if (originFilter !== 'ALL' && p.originLineId !== originFilter) return false;
+        if (verdictFilter !== 'ALL' && p.verdict !== verdictFilter) return false;
         if (searchTerm) {
-          const hay = [
-            p.serialNumber,
-            p.articleNumber,
-            p.operatorId,
-            p.stationName,
-            p.originLineName,
-            p.notes,
-            ...(p.defects || []).map(d => `${d.code} ${d.title} ${d.categoryName} ${d.subcategoryName} ${d.comment || ''}`)
-          ].join(' ').toLowerCase();
+          const hay = [p.serialNumber, p.articleNumber, p.operatorId, p.stationName, p.originLineName, p.notes, ...(p.defects || []).map(d => `${d.code} ${d.title} ${d.categoryName} ${d.subcategoryName} ${d.comment || ''}`)].join(' ').toLowerCase();
           if (!hay.includes(searchTerm)) return false;
         }
         return true;
@@ -2069,23 +1720,10 @@
       }
 
       listEl.innerHTML = filtered.map(p => {
-        const verdictBadge = p.verdict === 'GODKÄND'
-          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-          : p.verdict === 'UNDERKÄND'
-            ? 'bg-rose-100 text-rose-800 border-rose-200'
-            : 'bg-amber-100 text-amber-800 border-amber-200';
-        const formattedTime = p.timestamp ? new Date(p.timestamp).toLocaleString('sv-SE') : '—';
+        const verdictBadge = p.verdict === 'GODKÄND' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : p.verdict === 'UNDERKÄND' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-amber-100 text-amber-800 border-amber-200';
         const defectsHtml = (p.defects || []).length
-          ? `<div class="flex flex-wrap gap-1.5 mt-2">${p.defects.map(d => {
-              const qtyLabel = (d.quantity && d.quantity > 1) ? `${d.quantity}x ` : '';
-              const cmtLabel = d.comment ? ` (${d.comment})` : '';
-              return `<span class="text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-md font-mono">${escapeHtml(qtyLabel + d.code)}</span><span class="text-[11px] text-slate-700">${escapeHtml(d.title + cmtLabel)}</span>`;
-            }).join('')}</div>`
+          ? `<div class="flex flex-wrap gap-1.5 mt-2">${p.defects.map(d => `<span class="text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-md font-mono">${escapeHtml((d.quantity > 1 ? d.quantity + 'x ' : '') + d.code)}</span><span class="text-[11px] text-slate-700">${escapeHtml(d.title + (d.comment ? ' (' + d.comment + ')' : ''))}</span>`).join('')}</div>`
           : '';
-        const notesHtml = p.notes
-          ? `<p class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">${escapeHtml(p.notes)}</p>`
-          : '';
-
         return `
           <div class="border border-slate-200 rounded-2xl p-3.5 hover:border-slate-300 transition bg-white space-y-1.5">
             <div class="flex items-start justify-between gap-2">
@@ -2094,20 +1732,16 @@
                   <span class="font-mono text-sm font-extrabold text-slate-900">${escapeHtml(p.serialNumber)}</span>
                   <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${verdictBadge}">${escapeHtml(p.verdict)}</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  ${p.articleNumber ? `Order: <strong class="text-slate-700">${escapeHtml(p.articleNumber)}</strong> · ` : ''}
-                  Op: <strong class="text-slate-700">${escapeHtml(p.operatorId)}</strong> ·
-                  ${escapeHtml(p.stationName || p.stationId)}
-                </p>
+                <p class="text-xs text-slate-500 mt-0.5">${p.articleNumber ? `Order: <strong class="text-slate-700">${escapeHtml(p.articleNumber)}</strong> · ` : ''}Op: <strong class="text-slate-700">${escapeHtml(p.operatorId)}</strong> · ${escapeHtml(p.stationName || p.stationId)}</p>
               </div>
-              <button type="button" onclick="deleteProtocol('${escapeJs(p.id)}')" title="Ta bort protokoll" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded transition">&times;</button>
+              <button type="button" onclick="deleteProtocol('${escapeJs(p.id)}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded transition">&times;</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
               <span>Ursprung: <strong class="text-slate-600">${escapeHtml(p.originLineName || p.originLineId || '—')}</strong></span>
-              <span>${escapeHtml(formattedTime)}</span>
+              <span>${escapeHtml(p.timestamp ? new Date(p.timestamp).toLocaleString('sv-SE') : '—')}</span>
             </div>
             ${defectsHtml}
-            ${notesHtml}
+            ${p.notes ? `<p class="text-xs text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">${escapeHtml(p.notes)}</p>` : ''}
           </div>
         `;
       }).join('');
@@ -2115,31 +1749,41 @@
 
     function updateStats() {
       const station = getActiveStation();
-      const kpiStationName = document.getElementById('kpiStationName');
-      const kpiStationMeta = document.getElementById('kpiStationMeta');
-      const kpiTodayCount = document.getElementById('kpiTodayCount');
-      const kpiPassRate = document.getElementById('kpiPassRate');
-      const kpiFailCount = document.getElementById('kpiFailCount');
-      const kpiTotalProtocols = document.getElementById('kpiTotalProtocols');
-
-      if (kpiStationName && station) {
-        kpiStationName.textContent = station.name;
-      }
-      if (kpiStationMeta && station) {
-        kpiStationMeta.textContent = `${station.code} · ${station.type === 'LINE' ? 'Monteringslina' : 'Provbänk'}`;
-      }
-
       const todayStr = new Date().toISOString().slice(0, 10);
       const stationProtocols = (appState.protocols || []).filter(p => !station || p.stationId === station.id);
       const todayProtocols = stationProtocols.filter(p => String(p.timestamp || '').slice(0, 10) === todayStr);
       const passedToday = todayProtocols.filter(p => p.verdict === 'GODKÄND').length;
       const passRate = todayProtocols.length ? Math.round((passedToday / todayProtocols.length) * 100) : 0;
-      const failedStation = stationProtocols.filter(p => p.verdict === 'UNDERKÄND' || (p.defects && p.defects.length > 0)).length;
+      const failedStation = stationProtocols.filter(p => p.verdict === 'UNDERKÄND' || (p.defects || []).length > 0).length;
 
-      if (kpiTodayCount) kpiTodayCount.textContent = String(todayProtocols.length);
-      if (kpiPassRate) kpiPassRate.textContent = `Godkända: ${passRate}%`;
-      if (kpiFailCount) kpiFailCount.textContent = String(failedStation);
-      if (kpiTotalProtocols) kpiTotalProtocols.textContent = String((appState.protocols || []).length);
+      document.getElementById('kpiStationName').textContent = station?.name || '—';
+      document.getElementById('kpiStationMeta').textContent = `${station?.code || ''} · ${station?.type === 'LINE' ? 'Monteringslina' : 'Provbänk'}`;
+      document.getElementById('kpiTodayCount').textContent = String(todayProtocols.length);
+      document.getElementById('kpiPassRate').textContent = `Godkända: ${passRate}%`;
+      document.getElementById('kpiFailCount').textContent = String(failedStation);
+      document.getElementById('kpiTotalProtocols').textContent = String((appState.protocols || []).length);
+    }
+
+    function changeTreeEditingLine(lineId) {
+      activeTreeLineId = lineId;
+      activeTreeCatId = null;
+      activeTreeSubId = 'DIRECT';
+      renderFaultTreeManager();
+    }
+
+    function copyFaultTreeFromSelectedSource() {
+      const sourceId = document.getElementById('copyTreeSourceSelect')?.value;
+      if (!sourceId || sourceId === activeTreeLineId) return showToast('Välj en annan lina att kopiera från.', 'info');
+      const map = ensureFaultTreesByLine(appState);
+      if (!Array.isArray(map[sourceId])) return;
+      const cloned = JSON.parse(JSON.stringify(map[sourceId]));
+      setActiveFaultTree(cloned, activeTreeLineId);
+      activeTreeCatId = cloned[0]?.id || null;
+      activeTreeSubId = 'DIRECT';
+      saveDatabase();
+      renderFaultTreeManager();
+      renderDefectPicker();
+      showToast(`Kopierade felträd från ${sourceId} till ${activeTreeLineId}.`, 'success');
     }
 
     function renderFaultTreeManager() {
@@ -2149,43 +1793,42 @@
       const catCountEl = document.getElementById('treeCatCount');
       const activeCatLabel = document.getElementById('activeCatLabel');
       const activeSubLabel = document.getElementById('activeSubLabel');
-
+      const lineSelect = document.getElementById('treeLineSelect');
+      const copySelect = document.getElementById('copyTreeSourceSelect');
+      const lineBadge = document.getElementById('treeLineBadge');
       if (!catList || !subList || !codeList) return;
 
-      const tree = appState.faultTree || [];
-      if (catCountEl) catCountEl.textContent = String(tree.length);
-      if (!tree.some(c => c.id === activeTreeCatId)) {
-        activeTreeCatId = tree[0]?.id || null;
+      syncFormOriginWithActiveStation(false);
+      const lines = getAssemblyLines();
+      if (!lines.some(l => l.id === activeTreeLineId)) activeTreeLineId = lines[0]?.id || 'L1';
+
+      if (lineBadge) lineBadge.textContent = activeTreeLineId;
+      if (lineSelect) {
+        lineSelect.innerHTML = lines.map(l => `<option value="${escapeHtml(l.id)}" ${l.id === activeTreeLineId ? 'selected' : ''}>Linans felträd: ${escapeHtml(l.code)}</option>`).join('');
       }
+      if (copySelect) {
+        copySelect.innerHTML = lines.filter(l => l.id !== activeTreeLineId).map(l => `<option value="${escapeHtml(l.id)}">Kopiera från ${escapeHtml(l.code)}</option>`).join('');
+      }
+
+      const tree = getActiveFaultTree(activeTreeLineId);
+      if (catCountEl) catCountEl.textContent = String(tree.length);
+      if (!tree.some(c => c.id === activeTreeCatId)) activeTreeCatId = tree[0]?.id || null;
 
       const activeCat = tree.find(c => c.id === activeTreeCatId) || null;
       const subs = activeCat?.subcategories || [];
-      if (activeTreeSubId !== 'DIRECT' && !subs.some(s => s.id === activeTreeSubId)) {
-        activeTreeSubId = 'DIRECT';
-      }
+      if (activeTreeSubId !== 'DIRECT' && !subs.some(s => s.id === activeTreeSubId)) activeTreeSubId = 'DIRECT';
 
       const isDirectMode = activeTreeSubId === 'DIRECT';
       const activeSub = isDirectMode ? null : (subs.find(s => s.id === activeTreeSubId) || null);
-      const codes = activeCat
-        ? (isDirectMode ? (activeCat.codes || []) : (activeSub?.codes || []))
-        : [];
+      const codes = activeCat ? (isDirectMode ? (activeCat.codes || []) : (activeSub?.codes || [])) : [];
 
       if (activeCatLabel) activeCatLabel.textContent = activeCat ? activeCat.name : 'Ingen vald';
-      if (activeSubLabel) {
-        activeSubLabel.textContent = !activeCat
-          ? 'Ingen vald'
-          : isDirectMode
-            ? 'Direkt under komponent'
-            : activeSub.name;
-      }
+      if (activeSubLabel) activeSubLabel.textContent = !activeCat ? 'Ingen vald' : isDirectMode ? 'Direkt under komponent' : activeSub.name;
 
       catList.innerHTML = tree.map(cat => {
         const selected = cat.id === activeTreeCatId;
         return `
-          <div onclick="selectTreeCategory('${escapeJs(cat.id)}')"
-            class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
-              selected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
-            }">
+          <div onclick="selectTreeCategory('${escapeJs(cat.id)}')" class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${selected ? 'bg-blue-600 text-white border-blue-600' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'}">
             <div class="min-w-0">
               <span class="font-mono text-[10px] font-bold block ${selected ? 'text-blue-200' : 'text-slate-400'}">${escapeHtml(cat.code)}</span>
               <span class="text-sm font-bold truncate block">${escapeHtml(cat.name)}</span>
@@ -2201,10 +1844,7 @@
       } else {
         const directCount = (activeCat.codes || []).length;
         const directCard = `
-          <div onclick="selectTreeSubcategory('DIRECT')"
-            class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
-              isDirectMode ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white hover:bg-emerald-50/60 text-slate-800 border-emerald-200'
-            }">
+          <div onclick="selectTreeSubcategory('DIRECT')" class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${isDirectMode ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white hover:bg-emerald-50/60 text-slate-800 border-emerald-200'}">
             <div>
               <span class="text-[10px] font-extrabold uppercase tracking-wider block ${isDirectMode ? 'text-emerald-200' : 'text-emerald-700'}">Nivå 1 · Utan undergrupp</span>
               <span class="text-sm font-bold block">Direkt under ${escapeHtml(activeCat.name)}</span>
@@ -2212,27 +1852,21 @@
             <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${isDirectMode ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}">${directCount}</span>
           </div>
         `;
-
         const subCards = subs.map(sub => {
           const selected = sub.id === activeTreeSubId;
-          const sCount = (sub.codes || []).length;
           return `
-            <div onclick="selectTreeSubcategory('${escapeJs(sub.id)}')"
-              class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
-                selected ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
-              }">
+            <div onclick="selectTreeSubcategory('${escapeJs(sub.id)}')" class="cursor-pointer p-3 rounded-xl border flex items-center justify-between gap-2 transition ${selected ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'}">
               <div class="min-w-0">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block ${selected ? 'text-slate-400' : 'text-slate-400'}">Undergrupp</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-slate-400">Undergrupp</span>
                 <span class="text-sm font-bold truncate block">${escapeHtml(sub.name)}</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}">${sCount}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${selected ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}">${(sub.codes || []).length}</span>
                 <button type="button" onclick="event.stopPropagation(); deleteFaultSubcategory('${escapeJs(sub.id)}')" class="text-xs font-bold px-2 py-1 rounded-lg ${selected ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-rose-50 text-rose-600'}">&times;</button>
               </div>
             </div>
           `;
         }).join('');
-
         subList.innerHTML = directCard + subCards;
       }
 
@@ -2266,39 +1900,28 @@
       const nameInput = document.getElementById('newCatName');
       const descInput = document.getElementById('newCatDesc');
       const name = (nameInput?.value || '').trim();
+      if (!name) return showToast('Ange namn på komponenten/huvudgruppen.', 'error');
       const code = ((codeInput?.value || '').trim() || name.slice(0, 3)).toUpperCase();
       const description = (descInput?.value || '').trim();
-      if (!name) {
-        showToast('Ange namn på komponenten/huvudgruppen.', 'error');
-        return;
-      }
-      const newCat = {
-        id: 'cat-' + Date.now(),
-        code,
-        name,
-        description,
-        codes: [],
-        subcategories: []
-      };
-      appState.faultTree.push(newCat);
+      const tree = getActiveFaultTree(activeTreeLineId);
+      const newCat = { id: 'cat-' + Date.now(), code, name, description, codes: [], subcategories: [] };
+      tree.push(newCat);
+      setActiveFaultTree(tree, activeTreeLineId);
       activeTreeCatId = newCat.id;
       activeTreeSubId = 'DIRECT';
-      if (codeInput) codeInput.value = '';
-      if (nameInput) nameInput.value = '';
-      if (descInput) descInput.value = '';
+      codeInput.value = '';
+      nameInput.value = '';
+      descInput.value = '';
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
-      showToast(`Komponent "${name}" tillagd.`, 'success');
+      showToast(`Komponent "${name}" tillagd på ${activeTreeLineId}.`, 'success');
     }
 
     function deleteFaultCategory(catId) {
-      appState.faultTree = appState.faultTree.filter(c => c.id !== catId);
-      if (wizardCatId === catId) {
-        wizardCatId = null;
-        wizardSubId = null;
-        wizardPickedCode = null;
-      }
+      const tree = getActiveFaultTree(activeTreeLineId).filter(c => c.id !== catId);
+      setActiveFaultTree(tree, activeTreeLineId);
+      if (wizardCatId === catId) { wizardCatId = null; wizardSubId = null; wizardPickedCode = null; }
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
@@ -2307,24 +1930,15 @@
     function addFaultSubcategory() {
       const nameInput = document.getElementById('newSubName');
       const name = (nameInput?.value || '').trim();
-      const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
-      if (!cat) {
-        showToast('Välj en komponent/huvudgrupp först.', 'error');
-        return;
-      }
-      if (!name) {
-        showToast('Ange namn på undergruppen.', 'error');
-        return;
-      }
+      const tree = getActiveFaultTree(activeTreeLineId);
+      const cat = tree.find(c => c.id === activeTreeCatId);
+      if (!cat) return showToast('Välj en komponent/huvudgrupp först.', 'error');
+      if (!name) return showToast('Ange namn på undergruppen.', 'error');
       cat.subcategories = cat.subcategories || [];
-      const newSub = {
-        id: 'sub-' + Date.now(),
-        name,
-        codes: []
-      };
+      const newSub = { id: 'sub-' + Date.now(), name, codes: [] };
       cat.subcategories.push(newSub);
       activeTreeSubId = newSub.id;
-      if (nameInput) nameInput.value = '';
+      nameInput.value = '';
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
@@ -2332,16 +1946,12 @@
     }
 
     function deleteFaultSubcategory(subId) {
-      const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
+      const tree = getActiveFaultTree(activeTreeLineId);
+      const cat = tree.find(c => c.id === activeTreeCatId);
       if (!cat) return;
       cat.subcategories = (cat.subcategories || []).filter(s => s.id !== subId);
-      if (activeTreeSubId === subId) {
-        activeTreeSubId = 'DIRECT';
-      }
-      if (wizardSubId === subId) {
-        wizardSubId = null;
-        wizardPickedCode = null;
-      }
+      if (activeTreeSubId === subId) activeTreeSubId = 'DIRECT';
+      if (wizardSubId === subId) { wizardSubId = null; wizardPickedCode = null; }
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
@@ -2351,53 +1961,43 @@
       const codeInput = document.getElementById('newCodeId');
       const sevInput = document.getElementById('newCodeSeverity');
       const titleInput = document.getElementById('newCodeTitle');
+      const title = (titleInput?.value || '').trim();
+      const tree = getActiveFaultTree(activeTreeLineId);
+      const cat = tree.find(c => c.id === activeTreeCatId);
+      if (!cat) return showToast('Välj en komponent/huvudgrupp först.', 'error');
+      if (!title) return showToast('Ange en felbeskrivning.', 'error');
+
       const code = ((codeInput?.value || '').trim() || ('F-' + Math.floor(100 + Math.random() * 899))).toUpperCase();
       const severity = sevInput?.value || 'STOR';
-      const title = (titleInput?.value || '').trim();
-
-      const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
-      if (!cat) {
-        showToast('Välj en komponent/huvudgrupp först.', 'error');
-        return;
-      }
-      if (!title) {
-        showToast('Ange en felbeskrivning.', 'error');
-        return;
-      }
-
       if (activeTreeSubId === 'DIRECT' || !activeTreeSubId) {
         cat.codes = cat.codes || [];
         cat.codes.push({ id: code, title, severity });
       } else {
-        cat.subcategories = cat.subcategories || [];
-        let sub = cat.subcategories.find(s => s.id === activeTreeSubId);
-        if (!sub) {
-          cat.codes = cat.codes || [];
-          cat.codes.push({ id: code, title, severity });
-        } else {
+        const sub = (cat.subcategories || []).find(s => s.id === activeTreeSubId);
+        if (sub) {
           sub.codes = sub.codes || [];
           sub.codes.push({ id: code, title, severity });
+        } else {
+          cat.codes = cat.codes || [];
+          cat.codes.push({ id: code, title, severity });
         }
       }
-
-      if (codeInput) codeInput.value = '';
-      if (titleInput) titleInput.value = '';
+      codeInput.value = '';
+      titleInput.value = '';
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
-      showToast(`Felkod ${code} tillagd.`, 'success');
+      showToast(`Felkod ${code} tillagd på ${activeTreeLineId}.`, 'success');
     }
 
     function deleteFaultCode(idx) {
-      const cat = appState.faultTree.find(c => c.id === activeTreeCatId);
+      const tree = getActiveFaultTree(activeTreeLineId);
+      const cat = tree.find(c => c.id === activeTreeCatId);
       if (!cat) return;
       if (activeTreeSubId === 'DIRECT' || !activeTreeSubId) {
-        if (!Array.isArray(cat.codes)) return;
-        cat.codes.splice(idx, 1);
+        cat.codes?.splice(idx, 1);
       } else {
-        const sub = cat.subcategories?.find(s => s.id === activeTreeSubId);
-        if (!sub || !Array.isArray(sub.codes)) return;
-        sub.codes.splice(idx, 1);
+        cat.subcategories?.find(s => s.id === activeTreeSubId)?.codes?.splice(idx, 1);
       }
       saveDatabase();
       renderFaultTreeManager();
@@ -2405,16 +2005,16 @@
     }
 
     function resetFaultTreeToDefault() {
-      appState.faultTree = getDefaultFaultTree();
+      setActiveFaultTree(cloneDefaultTree(), activeTreeLineId);
       wizardCatId = null;
       wizardSubId = null;
       wizardPickedCode = null;
-      activeTreeCatId = appState.faultTree[0]?.id || null;
+      activeTreeCatId = null;
       activeTreeSubId = 'DIRECT';
       saveDatabase();
       renderFaultTreeManager();
       renderDefectPicker();
-      showToast('Standardfelträd återställt.', 'info');
+      showToast(`Standardfelträd återställt för ${activeTreeLineId}.`, 'info');
     }
 
     function renderStationsManager() {
@@ -2430,53 +2030,36 @@
             <div class="flex items-start justify-between gap-2">
               <div class="flex-1 space-y-1.5">
                 <div class="flex items-center gap-1.5">
-                  <input type="text" value="${escapeHtml(s.code)}" onchange="renameStationCode('${escapeJs(s.id)}', this.value)" title="Stationskod (visas på knappar)"
-                    class="w-20 font-mono text-xs font-extrabold px-2 py-1 rounded-md bg-slate-900 text-white uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+                  <input type="text" value="${escapeHtml(s.code)}" onchange="renameStationCode('${escapeJs(s.id)}', this.value)" class="w-20 font-mono text-xs font-extrabold px-2 py-1 rounded-md bg-slate-900 text-white uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
                   <span class="text-[10px] font-semibold text-slate-400">Kod</span>
                 </div>
-                <input type="text" value="${escapeHtml(s.name)}" onchange="renameStationName('${escapeJs(s.id)}', this.value)" title="Stationsnamn"
-                  class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 rounded-lg px-2.5 py-1.5 focus:outline-none transition" />
+                <input type="text" value="${escapeHtml(s.name)}" onchange="renameStationName('${escapeJs(s.id)}', this.value)" class="w-full text-sm font-extrabold text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 rounded-lg px-2.5 py-1.5 focus:outline-none transition" />
               </div>
               <div class="flex flex-col items-end gap-1.5">
-                <button type="button" onclick="toggleStationStatus('${escapeJs(s.id)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isActiveStatus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                  ${isActiveStatus ? 'Aktiv' : 'Pausad'}
-                </button>
-                ${appState.stations.length > 1 ? `<button type="button" onclick="deleteStation('${escapeJs(s.id)}')" title="Ta bort station" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition">Ta bort</button>` : ''}
+                <button type="button" onclick="toggleStationStatus('${escapeJs(s.id)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isActiveStatus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isActiveStatus ? 'Aktiv' : 'Pausad'}</button>
+                ${appState.stations.length > 1 ? `<button type="button" onclick="deleteStation('${escapeJs(s.id)}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded transition">Ta bort</button>` : ''}
               </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="changeActiveStation('${escapeJs(s.id)}')" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">
-                ${isCurrent ? 'Aktiv nu' : 'Välj station'}
-              </button>
-              <button type="button" onclick="copyTextToClipboard(buildStationUrl('${escapeJs(s.id)}', true), 'Låst länk kopierad för ${escapeJs(s.name)}!')" class="text-xs font-bold py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">
-                Låst länk
-              </button>
+              <button type="button" onclick="changeActiveStation('${escapeJs(s.id)}')" class="flex-1 text-xs font-bold py-2 px-3 rounded-xl ${isCurrent ? 'bg-blue-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}">${isCurrent ? 'Aktiv nu' : 'Välj station'}</button>
+              <button type="button" onclick="copyTextToClipboard(buildStationUrl('${escapeJs(s.id)}', true), 'Låst länk kopierad för ${escapeJs(s.name)}!')" class="text-xs font-bold py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200">Låst länk</button>
             </div>
           </div>
         `;
       };
 
-      const lines = (appState.stations || []).filter(s => s.type === 'LINE');
-      const benches = (appState.stations || []).filter(s => s.type === 'BENCH');
-      linesGrid.innerHTML = lines.map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga linor.</p>';
-      benchesGrid.innerHTML = benches.map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga provbänkar.</p>';
+      linesGrid.innerHTML = (appState.stations || []).filter(s => s.type === 'LINE').map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga linor.</p>';
+      benchesGrid.innerHTML = (appState.stations || []).filter(s => s.type === 'BENCH').map(renderCard).join('') || '<p class="text-xs text-slate-400">Inga provbänkar.</p>';
     }
 
     function renameStationName(stationId, newName) {
       const trimmed = (newName || '').trim();
       const st = appState.stations.find(s => s.id === stationId);
       if (!st) return;
-      if (!trimmed) {
-        showToast('Stationsnamnet kan inte vara tomt.', 'error');
-        renderStationsManager();
-        return;
-      }
+      if (!trimmed) return showToast('Stationsnamnet kan inte vara tomt.', 'error'), renderStationsManager();
       st.name = trimmed;
       saveDatabase();
-      renderStationSelect();
-      renderOriginLineSelector();
-      renderStationsManager();
-      updateStats();
+      renderAll();
       showToast(`Namn uppdaterat till "${trimmed}".`, 'success');
     }
 
@@ -2484,42 +2067,21 @@
       const trimmed = (newCode || '').trim().toUpperCase();
       const st = appState.stations.find(s => s.id === stationId);
       if (!st) return;
-      if (!trimmed) {
-        showToast('Stationskoden kan inte vara tom.', 'error');
-        renderStationsManager();
-        return;
-      }
-      if (appState.stations.some(s => s.id !== stationId && s.code.toUpperCase() === trimmed)) {
-        showToast(`Koden "${trimmed}" används redan av en annan station.`, 'error');
-        renderStationsManager();
-        return;
-      }
+      if (!trimmed) return showToast('Stationskoden kan inte vara tom.', 'error'), renderStationsManager();
+      if (appState.stations.some(s => s.id !== stationId && s.code.toUpperCase() === trimmed)) return showToast(`Koden "${trimmed}" används redan.`, 'error'), renderStationsManager();
       st.code = trimmed;
       saveDatabase();
-      renderStationSelect();
-      renderOriginLineSelector();
-      renderStationsManager();
-      updateStats();
+      renderAll();
       showToast(`Kod uppdaterad till "${trimmed}".`, 'success');
     }
 
     function deleteStation(stationId) {
-      if (appState.stations.length <= 1) {
-        showToast('Minst en station måste finnas kvar.', 'error');
-        return;
-      }
+      if (appState.stations.length <= 1) return showToast('Minst en station måste finnas kvar.', 'error');
       appState.stations = appState.stations.filter(s => s.id !== stationId);
-      if (appState.activeStationId === stationId) {
-        appState.activeStationId = appState.stations[0].id;
-      }
-      if (currentOriginLineId === stationId) {
-        syncFormOriginWithActiveStation(true);
-      }
+      if (appState.activeStationId === stationId) appState.activeStationId = appState.stations[0].id;
+      if (currentOriginLineId === stationId) syncFormOriginWithActiveStation(true);
       saveDatabase();
-      renderStationSelect();
-      renderOriginLineSelector();
-      renderStationsManager();
-      updateStats();
+      renderAll();
       showToast('Station borttagen.', 'info');
     }
 
@@ -2527,26 +2089,17 @@
       const codeInput = document.getElementById('newStationCode');
       const nameInput = document.getElementById('newStationName');
       const typeInput = document.getElementById('newStationType');
-
       const name = (nameInput?.value || '').trim();
       const type = typeInput?.value === 'BENCH' ? 'BENCH' : 'LINE';
       const code = ((codeInput?.value || '').trim() || ((type === 'LINE' ? 'L' : 'B') + (appState.stations.length + 1))).toUpperCase();
-
-      if (!name) {
-        showToast('Ange ett stationsnamn.', 'error');
-        return;
-      }
-      if (appState.stations.some(s => s.id === code)) {
-        showToast(`Stationskoden ${code} finns redan.`, 'error');
-        return;
-      }
+      if (!name) return showToast('Ange ett stationsnamn.', 'error');
+      if (appState.stations.some(s => s.id === code)) return showToast(`Stationskoden ${code} finns redan.`, 'error');
       appState.stations.push({ id: code, code, name, type, status: 'AKTIV' });
-      if (codeInput) codeInput.value = '';
-      if (nameInput) nameInput.value = '';
+      if (type === 'LINE') ensureFaultTreesByLine(appState)[code] = cloneDefaultTree();
+      codeInput.value = '';
+      nameInput.value = '';
       saveDatabase();
-      renderStationSelect();
-      renderOriginLineSelector();
-      renderStationsManager();
+      renderAll();
       showToast(`Station ${code} (${name}) skapad.`, 'success');
     }
 
@@ -2560,30 +2113,20 @@
 
     function resetStationsToDefault() {
       appState.stations = getDefaultStations();
-      if (!appState.stations.some(s => s.id === appState.activeStationId)) {
-        appState.activeStationId = appState.stations[0].id;
-      }
+      if (!appState.stations.some(s => s.id === appState.activeStationId)) appState.activeStationId = appState.stations[0].id;
       syncFormOriginWithActiveStation(true);
       saveDatabase();
-      renderStationSelect();
-      renderOriginLineSelector();
-      renderStationsManager();
+      renderAll();
       showToast('Standardlinor och provbänkar återställda.', 'info');
     }
 
     function updateLiveJSONPreview() {
       const editor = document.getElementById('jsonEditorArea');
-      if (editor && document.activeElement !== editor) {
-        editor.value = JSON.stringify(appState, null, 2);
-      }
+      if (editor && document.activeElement !== editor) editor.value = JSON.stringify(appState, null, 2);
       const cfgInput = document.getElementById('firebaseConfigInput');
-      if (cfgInput && document.activeElement !== cfgInput && appState.cloudDb?.configJson) {
-        cfgInput.value = appState.cloudDb.configJson;
-      }
+      if (cfgInput && document.activeElement !== cfgInput && appState.cloudDb?.configJson) cfgInput.value = appState.cloudDb.configJson;
       const colInput = document.getElementById('firebaseCollectionInput');
-      if (colInput && document.activeElement !== colInput && appState.cloudDb?.collectionName) {
-        colInput.value = appState.cloudDb.collectionName;
-      }
+      if (colInput && document.activeElement !== colInput && appState.cloudDb?.collectionName) colInput.value = appState.cloudDb.collectionName;
       updateCloudStatusUI();
       updateSheetSyncUI();
     }
@@ -2605,35 +2148,21 @@
     }
 
     function exportFullJSON() {
-      const stamp = new Date().toISOString().slice(0, 10);
-      downloadFile(JSON.stringify(appState, null, 2), `qtrack-databas-${stamp}.json`, 'application/json');
+      downloadFile(JSON.stringify(appState, null, 2), `qtrack-databas-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
       showToast('JSON-databas nedladdad.', 'success');
     }
 
     function exportProtocolsCSV() {
       const headers = ['ID', 'Tidpunkt', 'Station', 'Ursprungslina', 'Artikelnummer', 'Ordernummer', 'Operator', 'Utfall', 'Felkoder', 'Kommentar'];
       const rows = (appState.protocols || []).map(p => [
-        p.id || '',
-        p.timestamp || '',
-        p.stationName || p.stationId || '',
-        p.originLineName || p.originLineId || '',
-        p.serialNumber || '',
-        p.articleNumber || '',
-        p.operatorId || '',
-        p.verdict || '',
-        (p.defects || []).map(d => {
-          const qtyPrefix = (d.quantity && d.quantity > 1) ? `${d.quantity}x ` : '';
-          const cmt = d.comment ? ` (${d.comment})` : '';
-          return `${qtyPrefix}${d.code}: ${d.title}${cmt}`;
-        }).join(' | '),
-        p.notes || ''
+        p.id, p.timestamp, p.stationName || p.stationId, p.originLineName || p.originLineId,
+        p.serialNumber, p.articleNumber, p.operatorId, p.verdict,
+        (p.defects || []).map(d => `${d.quantity > 1 ? d.quantity + 'x ' : ''}${d.code}: ${d.title}${d.comment ? ' (' + d.comment + ')' : ''}`).join(' | '),
+        p.notes
       ]);
-      const csvLines = [headers, ...rows].map(row =>
-        row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';')
-      );
-      const stamp = new Date().toISOString().slice(0, 10);
-      downloadFile('\uFEFF' + csvLines.join('\r\n'), `qtrack-protokoll-${stamp}.csv`, 'text/csv;charset=utf-8;');
-      showToast('Protokoll exporterade till CSV.', 'success');
+      const csvLines = [headers, ...rows].map(row => row.map(cell => `"${sanitizeSpreadsheetCell(cell).replace(/"/g, '""')}"`).join(';'));
+      downloadFile('\uFEFF' + csvLines.join('\r\n'), `qtrack-protokoll-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Protokoll exporterade till CSV (med formelskydd).', 'success');
     }
 
     function importJSONFile(event) {
@@ -2643,7 +2172,6 @@
       reader.onload = (e) => {
         try {
           const parsed = JSON.parse(String(e.target?.result || '{}'));
-          if (!parsed || typeof parsed !== 'object') throw new Error('Ogiltig JSON-fil.');
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
           appState = loadDatabase();
           renderAll();
@@ -2661,7 +2189,6 @@
       if (!editor) return;
       try {
         const parsed = JSON.parse(editor.value);
-        if (!parsed || typeof parsed !== 'object') throw new Error('Roten måste vara ett JSON-objekt.');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         appState = loadDatabase();
         renderAll();
@@ -2676,6 +2203,7 @@
       appState = getDefaultData();
       selectedDefects = [];
       currentOriginLineId = null;
+      activeTreeLineId = null;
       wizardCatId = null;
       wizardSubId = null;
       wizardPickedCode = null;
@@ -2696,7 +2224,6 @@
       updateLiveJSONPreview();
     }
 
-    // Starta appen
     applyUrlStationParams();
     renderAll();
     initCloudDatabaseConnection(false);
